@@ -1,0 +1,606 @@
+---
+import { getNewsroomSettings } from '../lib/newsroomSettings';
+import { requireNewsroomAuth } from '../lib/newsroomAuth';
+import { CMS_CONFIG, isModuleEnabled, type CmsModule } from '../config/cms.config';
+import { getCmsI18n } from '../lib/cmsI18n';
+import '../styles/tokens.css';
+
+interface Props {
+  title: string;
+  activeNav:
+    | 'articles'
+    | 'compose'
+    | 'desks'
+    | 'pages'
+    | 'blocks'
+    | 'forms'
+    | 'media'
+    | 'ads'
+    | 'menus'
+    | 'social'
+    | 'stories'
+    | 'google'
+    | 'users'
+    | 'settings';
+}
+
+const { title, activeNav } = Astro.props;
+const settings = await getNewsroomSettings();
+const auth = await requireNewsroomAuth(Astro.request);
+const role = auth?.role ?? 'admin';
+const t = getCmsI18n();
+
+const allNavLinks: Array<{
+  key: Props['activeNav'];
+  label: string;
+  href: string;
+  roles: string[];
+  module: CmsModule;
+}> = [
+  { key: 'articles', label: CMS_CONFIG.labels.posts, href: '/newsroom', roles: ['admin', 'editor', 'author', 'contributor'], module: 'articles' },
+  { key: 'compose', label: CMS_CONFIG.labels.newPost, href: '/newsroom/articles/new', roles: ['admin', 'editor', 'author', 'contributor'], module: 'articles' },
+  { key: 'desks', label: CMS_CONFIG.labels.categories, href: '/newsroom/desks', roles: ['admin', 'editor'], module: 'desks' },
+  { key: 'pages', label: t.nav.pages, href: '/newsroom/pages', roles: ['admin', 'editor'], module: 'pages' },
+  { key: 'blocks', label: t.nav.blocks, href: '/newsroom/blocks', roles: ['admin', 'editor'], module: 'blocks' },
+  { key: 'forms', label: t.nav.forms, href: '/newsroom/forms', roles: ['admin', 'editor'], module: 'forms' },
+  { key: 'stories', label: t.nav.stories, href: '/newsroom/stories', roles: ['admin', 'editor'], module: 'stories' },
+  { key: 'media', label: t.nav.media, href: '/newsroom/media', roles: ['admin', 'editor', 'author', 'contributor'], module: 'media' },
+  { key: 'ads', label: t.nav.ads, href: '/newsroom/ads', roles: ['admin', 'editor'], module: 'ads' },
+  { key: 'menus', label: t.nav.menus, href: '/newsroom/menus', roles: ['admin'], module: 'menus' },
+  { key: 'social', label: t.nav.social, href: '/newsroom/social', roles: ['admin', 'editor'], module: 'social' },
+  { key: 'google', label: t.nav.google, href: '/newsroom/google', roles: ['admin'], module: 'google' },
+  { key: 'users', label: t.nav.users, href: '/newsroom/users', roles: ['admin'], module: 'users' },
+  { key: 'settings', label: t.nav.settings, href: '/newsroom/settings', roles: ['admin'], module: 'settings' },
+];
+
+const navLinks = allNavLinks.filter((item) => item.roles.includes(role) && isModuleEnabled(item.module));
+---
+
+<!doctype html>
+<html lang={CMS_CONFIG.locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | {settings.site_name} • TectraCMS</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Mukta:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('tectracms_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-cms-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="cms-body">
+    <div id="cms-sidebar-backdrop" class="cms-backdrop" aria-hidden="true"></div>
+    <div class="cms-shell">
+      <aside id="cms-sidebar" class="cms-sidebar">
+        <div class="cms-brand">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong>{settings.site_name}</strong>
+            <button type="button" id="cms-sidebar-close" class="cms-mobile-close" aria-label={t.nav.closeMenu}>✕</button>
+          </div>
+          <span>TectraCMS • {role.toUpperCase()}</span>
+        </div>
+        <nav aria-label="CMS Navigation">
+          <ul class="cms-nav">
+            {navLinks.map((item) => (
+              <li>
+                <a href={item.href} class:list={['cms-nav-link', { active: activeNav === item.key }]}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div class="cms-sidebar-foot">
+          <a href="/">{t.nav.viewLiveSite}</a>
+          <button type="button" class="cms-logout-link newsroom-logout-btn">{t.nav.logout}</button>
+        </div>
+      </aside>
+
+      <div class="cms-workspace">
+        <header class="cms-topbar">
+          <div class="cms-topbar-left">
+            <button type="button" id="cms-mobile-menu-btn" class="cms-mobile-menu-btn" aria-label={t.nav.openMenu} aria-expanded="false">
+              ☰
+            </button>
+            <h1>{title}</h1>
+          </div>
+          <div class="cms-topbar-actions">
+            {activeNav !== 'compose' && isModuleEnabled('articles') && (
+              <a href="/newsroom/articles/new" class="cms-btn cms-btn-primary">+ {CMS_CONFIG.labels.newPost}</a>
+            )}
+            <button type="button" id="cms-theme-toggle" class="cms-btn cms-theme-btn" aria-label="Toggle Dark Mode" title="Dark / Light Mode">
+              <span id="cms-theme-icon">🌙</span>
+            </button>
+            <a href="/" class="cms-btn cms-live-btn">{t.nav.liveSiteShort}</a>
+            <button type="button" class="cms-btn cms-btn-danger newsroom-logout-btn">{t.nav.logoutShort}</button>
+          </div>
+        </header>
+        <main class="cms-content">
+          <slot />
+        </main>
+      </div>
+    </div>
+
+    <script is:inline>
+      (function () {
+        const sidebar = document.getElementById('cms-sidebar');
+        const backdrop = document.getElementById('cms-sidebar-backdrop');
+        const openBtn = document.getElementById('cms-mobile-menu-btn');
+        const closeBtn = document.getElementById('cms-sidebar-close');
+
+        function setOpen(open) {
+          if (!sidebar || !backdrop) return;
+          sidebar.classList.toggle('is-open', open);
+          backdrop.classList.toggle('is-open', open);
+          if (openBtn) openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        openBtn?.addEventListener('click', () => setOpen(true));
+        closeBtn?.addEventListener('click', () => setOpen(false));
+        backdrop?.addEventListener('click', () => setOpen(false));
+
+        document.querySelectorAll('.newsroom-logout-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            try {
+              await fetch('/api/newsroom/logout', { method: 'POST' });
+            } catch {}
+            window.location.href = '/sign-in';
+          });
+        });
+
+        const themeBtn = document.getElementById('cms-theme-toggle');
+        const themeIcon = document.getElementById('cms-theme-icon');
+        function syncThemeIcon() {
+          const isDark = document.documentElement.getAttribute('data-cms-theme') === 'dark';
+          if (themeIcon) themeIcon.textContent = isDark ? '☀️' : '🌙';
+          if (themeBtn) themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        }
+        syncThemeIcon();
+        themeBtn?.addEventListener('click', () => {
+          const isDark = document.documentElement.getAttribute('data-cms-theme') === 'dark';
+          const next = isDark ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-cms-theme', next);
+          try { localStorage.setItem('tectracms_theme', next); } catch {}
+          syncThemeIcon();
+        });
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --cms-bg: #F8FAFC;
+    --cms-surface: #FFFFFF;
+    --cms-surface-subtle: #F1F5F9;
+    --cms-border: #E2E8F0;
+    --cms-border-strong: #CBD5E1;
+    --cms-ink: #0F172A;
+    --cms-ink-muted: #475569;
+    --cms-ink-subtle: #64748B;
+    --cms-accent: #4F46E5;
+    --cms-accent-hover: #4338CA;
+    --cms-accent-soft: #EEF2FF;
+    --cms-sidebar-bg: #0F172A;
+    --cms-sidebar-hover: #1E293B;
+    --cms-sidebar-active: #312E81;
+    --cms-sidebar-ink: #CBD5E1;
+    --cms-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+    --cms-ring: 0 0 0 3px rgba(79, 70, 229, 0.16);
+    --cms-radius-lg: 12px;
+    --cms-radius-md: 8px;
+    --cms-radius-pill: 999px;
+    --cms-pub-bg: #DCFCE7;
+    --cms-pub-fg: #15803D;
+    --cms-pend-bg: #DBEAFE;
+    --cms-pend-fg: #1D4ED8;
+    --cms-draft-bg: #FEF3C7;
+    --cms-draft-fg: #92400E;
+    --cms-trash-bg: #FEE2E2;
+    --cms-trash-fg: #B91C1C;
+    --cms-danger-bg: #FEF2F2;
+    --cms-danger-border: #FECACA;
+    --cms-danger-fg: #B91C1C;
+  }
+
+  html[data-cms-theme="dark"] {
+    --cms-bg: #090D16;
+    --cms-surface: #111827;
+    --cms-surface-subtle: #1E293B;
+    --cms-border: #1F2937;
+    --cms-border-strong: #334155;
+    --cms-ink: #F8FAFC;
+    --cms-ink-muted: #CBD5E1;
+    --cms-ink-subtle: #94A3B8;
+    --cms-accent: #6366F1;
+    --cms-accent-hover: #818CF8;
+    --cms-accent-soft: rgba(99, 102, 241, 0.18);
+    --cms-sidebar-bg: #05080F;
+    --cms-sidebar-hover: #111827;
+    --cms-sidebar-active: #312E81;
+    --cms-sidebar-ink: #CBD5E1;
+    --cms-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --cms-ring: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    --cms-pub-bg: rgba(34, 197, 94, 0.16);
+    --cms-pub-fg: #4ADE80;
+    --cms-pend-bg: rgba(59, 130, 246, 0.16);
+    --cms-pend-fg: #60A5FA;
+    --cms-draft-bg: rgba(245, 158, 11, 0.16);
+    --cms-draft-fg: #FBBF24;
+    --cms-trash-bg: rgba(239, 68, 68, 0.16);
+    --cms-trash-fg: #F87171;
+    --cms-danger-bg: rgba(239, 68, 68, 0.12);
+    --cms-danger-border: rgba(239, 68, 68, 0.32);
+    --cms-danger-fg: #F87171;
+    color-scheme: dark;
+  }
+
+  .cms-shell *,
+  .cms-shell *::before,
+  .cms-shell *::after {
+    box-sizing: border-box;
+  }
+  .cms-body {
+    --bg-canvas: var(--cms-surface);
+    --bg-surface: var(--cms-surface);
+    --bg-subtle: var(--cms-surface-subtle);
+    --bg-alt: var(--cms-bg);
+    --ink-primary: var(--cms-ink);
+    --ink-secondary: var(--cms-ink-muted);
+    --ink-muted: var(--cms-ink-subtle);
+    --border-hairline: var(--cms-border);
+    --font-display: 'DM Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    --font-body: 'DM Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    background: var(--cms-bg);
+    color: var(--cms-ink);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  .cms-shell {
+    display: grid;
+    grid-template-columns: 248px 1fr;
+    min-height: 100vh;
+  }
+  .cms-sidebar {
+    background: var(--cms-sidebar-bg);
+    color: var(--cms-sidebar-ink);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .cms-brand {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .cms-brand strong {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+  .cms-brand span {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #94A3B8;
+  }
+  .cms-nav {
+    list-style: none;
+    margin: 14px 0;
+    padding: 0 10px;
+    display: grid;
+    gap: 3px;
+  }
+  .cms-nav-link {
+    display: block;
+    padding: 9px 12px;
+    border-radius: var(--cms-radius-md);
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--cms-sidebar-ink);
+    text-decoration: none;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .cms-nav-link:hover {
+    background: var(--cms-sidebar-hover);
+    color: #ffffff;
+  }
+  .cms-nav-link.active {
+    background: var(--cms-accent);
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgba(79, 70, 229, 0.35);
+  }
+  .cms-sidebar-foot {
+    margin-top: auto;
+    padding: 14px 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: grid;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .cms-sidebar-foot a {
+    color: #A5B4FC;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .cms-sidebar-foot a:hover {
+    color: #ffffff;
+  }
+  .cms-logout-link {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    color: #FCA5A5;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cms-logout-link:hover {
+    color: #ffffff;
+  }
+  .cms-workspace {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .cms-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--cms-surface);
+    border-bottom: 1px solid var(--cms-border);
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .cms-topbar h1 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--cms-ink);
+    margin: 0;
+  }
+  .cms-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .cms-mobile-menu-btn {
+    display: none;
+    border: 1px solid var(--cms-border-strong);
+    background: var(--cms-surface);
+    color: var(--cms-ink);
+    width: 38px;
+    height: 38px;
+    border-radius: var(--cms-radius-md);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+  }
+  .cms-mobile-close {
+    display: none;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: transparent;
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .cms-backdrop {
+    display: none;
+  }
+  .cms-topbar-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .cms-content {
+    padding: 24px 28px 56px;
+    display: grid;
+    gap: 20px;
+    max-width: 1440px;
+    width: 100%;
+  }
+  .cms-panel {
+    background: var(--cms-surface);
+    border: 1px solid var(--cms-border);
+    border-radius: var(--cms-radius-lg);
+    padding: 20px;
+    box-shadow: var(--cms-shadow);
+  }
+  .cms-btn {
+    padding: 8px 14px;
+    border-radius: var(--cms-radius-md);
+    border: 1px solid var(--cms-border-strong);
+    background: var(--cms-surface);
+    color: var(--cms-ink);
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .cms-btn:hover {
+    background: var(--cms-surface-subtle);
+  }
+  .cms-theme-btn {
+    padding: 7px 10px;
+    font-size: 15px;
+    line-height: 1;
+  }
+  .cms-btn-primary {
+    background: var(--cms-accent);
+    border-color: var(--cms-accent);
+    color: #ffffff;
+  }
+  .cms-btn-primary:hover {
+    background: var(--cms-accent-hover);
+    border-color: var(--cms-accent-hover);
+    color: #ffffff;
+  }
+  .cms-btn-danger {
+    color: var(--cms-danger-fg);
+    border-color: var(--cms-danger-border);
+    background: var(--cms-danger-bg);
+  }
+  .cms-btn-danger:hover {
+    filter: brightness(0.96);
+  }
+  .cms-input,
+  .cms-select,
+  .cms-textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--cms-border-strong);
+    border-radius: var(--cms-radius-md);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    background: var(--cms-surface);
+    color: var(--cms-ink);
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .cms-input:focus,
+  .cms-select:focus,
+  .cms-textarea:focus {
+    outline: none;
+    border-color: var(--cms-accent);
+    box-shadow: var(--cms-ring);
+  }
+  .cms-label {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--cms-ink-muted);
+    margin-bottom: 6px;
+  }
+  .cms-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .cms-table th {
+    background: var(--cms-surface-subtle);
+    text-align: left;
+    padding: 11px 16px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--cms-ink-muted);
+    border-bottom: 1px solid var(--cms-border);
+  }
+  .cms-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--cms-border);
+    vertical-align: middle;
+  }
+  .cms-table tbody tr:hover {
+    background: var(--cms-surface-subtle);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 1024px) {
+    .cms-shell {
+      grid-template-columns: 1fr;
+    }
+    .cms-mobile-menu-btn,
+    .cms-mobile-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cms-sidebar {
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 268px;
+      max-width: 82vw;
+      z-index: 60;
+      transform: translateX(-105%);
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.2s ease, visibility 0.2s ease;
+      overflow-y: auto;
+    }
+    .cms-sidebar.is-open {
+      transform: translateX(0);
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .cms-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 55;
+    }
+    .cms-backdrop.is-open {
+      display: block;
+    }
+    .cms-topbar {
+      padding: 10px 14px;
+      gap: 10px;
+    }
+    .cms-topbar h1 {
+      font-size: 16.5px;
+      line-height: 1.25;
+    }
+    .cms-live-btn {
+      display: none;
+    }
+    .cms-content {
+      padding: 14px 12px 76px;
+      gap: 14px;
+    }
+    .cms-panel {
+      padding: 14px;
+    }
+    .cms-input,
+    .cms-select,
+    .cms-textarea {
+      font-size: 16px;
+      padding: 10px 12px;
+    }
+    .cms-btn {
+      min-height: 38px;
+    }
+  }
+</style>

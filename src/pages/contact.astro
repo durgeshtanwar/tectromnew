@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { NEWSROOM_CONFIG } from '../../newsroom.config';
+---
+
+<BaseLayout title={`Contact | ${NEWSROOM_CONFIG.siteName}`}>
+  <section class="container" style="padding-top: 28px; max-width: 820px;">
+    <article style="background: #fff; border: 1px solid var(--border-hairline); padding: 28px 32px; border-radius: 2px;">
+      <span class="badge-desk">Newsroom Desk</span>
+      <h1 style="font-size: 32px; margin: 10px 0 12px;">Contact {NEWSROOM_CONFIG.siteName}</h1>
+      <p style="font-size: 17px; line-height: 1.75;">Editorial and advertising inquiries.</p>
+    </article>
+  </section>
+</BaseLayout>

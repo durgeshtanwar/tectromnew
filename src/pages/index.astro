@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlockRenderer from '../components/blocks/BlockRenderer.astro';
+import DynamicForm from '../components/blocks/DynamicForm.astro';
+import { CMS_CONFIG } from '../config/cms.config';
+import { getCmsPageBySlug } from '../lib/headlessCms';
+
+const homePage = await getCmsPageBySlug('home');
+---
+
+<BaseLayout
+  title={homePage?.seo_title || `${CMS_CONFIG.siteName} — Digital Solutions & Web Engineering`}
+  description={homePage?.seo_description || `${CMS_CONFIG.siteName} builds high-performance websites and digital platforms.`}
+  currentPath="/"
+>
+  <section class="container" style="padding: 48px 0;">
+    {homePage ? (
+      <>
+        <h1>{homePage.title}</h1>
+        {homePage.body_html && <div set:html={homePage.body_html} />}
+        {homePage.sections.map((sec) =>
+          sec.kind === 'block' ? <BlockRenderer slug={sec.slug} /> : <DynamicForm slug={sec.slug} />
+        )}
+      </>
+    ) : (
+      <div style="max-width: 720px; display: grid; gap: 16px;">
+        <h1>{CMS_CONFIG.siteName}</h1>
+        <p style="font-size: 1.125rem; color: #475569; line-height: 1.65;">
+          Welcome to {CMS_CONFIG.siteName}. Manage pages, content blocks, and dynamic forms in{' '}
+          <a href="/newsroom">/newsroom</a>.
+        </p>
+      </div>
+    )}
+  </section>
+</BaseLayout>

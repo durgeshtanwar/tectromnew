@@ -1,0 +1,336 @@
+---
+import { env } from 'cloudflare:workers';
+import { getBetterAuth } from '../lib/betterAuth';
+import { getNewsroomSettings } from '../lib/newsroomSettings';
+import { CMS_CONFIG } from '../config/cms.config';
+import { getCmsI18n } from '../lib/cmsI18n';
+import '../styles/tokens.css';
+
+const t = getCmsI18n();
+
+const nextPath = Astro.url.searchParams.get('next') || '/newsroom';
+
+let hasAnyUser = true;
+try {
+  const auth = getBetterAuth(Astro.url.origin);
+  const session = await auth.api.getSession({ headers: Astro.request.headers });
+  if (session?.user?.email) {
+    return Astro.redirect(nextPath);
+  }
+  const row = await (env as any).DB.prepare('SELECT COUNT(*) AS cnt FROM ba_user').first();
+  hasAnyUser = Number(row?.cnt ?? 0) > 0;
+} catch {
+  // ignore
+}
+
+const settings = await getNewsroomSettings();
+---
+
+<!doctype html>
+<html lang={CMS_CONFIG.locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{hasAnyUser ? t.auth.signInTitle : 'Setup Admin'} | {settings.site_name} • TectraCMS</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Mukta:wght@600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="tectra-auth-body">
+    <main class="tectra-auth-shell">
+      <div class="tectra-auth-card">
+        <div class="tectra-auth-head">
+          <span class="tectra-pill">TectraCMS</span>
+          <h1>{settings.site_name}</h1>
+          <p>
+            {hasAnyUser ? t.auth.signInSubtitle : (CMS_CONFIG.locale === 'en' ? 'Enter details to create the first admin account.' : 'पहला एडमिन अकाउंट बनाने के लिए विवरण दर्ज करें।')}
+          </p>
+        </div>
+
+        <form id="auth-form" class="tectra-form" data-mode={hasAnyUser ? 'signin' : 'signup'} data-next={nextPath} data-signing-in={t.auth.signingIn} data-invalid-creds={t.auth.invalidCreds}>
+          {!hasAnyUser && (
+            <div class="tectra-field">
+              <label for="auth-name">{CMS_CONFIG.locale === 'en' ? 'Full Name' : 'पूरा नाम (Full Name)'}</label>
+              <input id="auth-name" type="text" name="name" required placeholder="Editor Name" />
+            </div>
+          )}
+
+          <div class="tectra-field">
+            <label for="auth-email">{t.auth.emailLabel}</label>
+            <input
+              id="auth-email"
+              type="email"
+              name="email"
+              required
+              placeholder="editor@example.com"
+              autocomplete="email"
+            />
+          </div>
+
+          <div class="tectra-field">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <label for="auth-password">{t.auth.passwordLabel}</label>
+              {hasAnyUser && (
+                <a href="/forgot-password" style="font-size:12.5px; font-weight:700; color:#0f766e; text-decoration:none;">
+                  {t.auth.forgotPasswordLink}
+                </a>
+              )}
+            </div>
+            <div class="tectra-pass-wrap">
+              <input
+                id="auth-password"
+                type="password"
+                name="password"
+                required
+                minlength="8"
+                placeholder="••••••••"
+                autocomplete={hasAnyUser ? 'current-password' : 'new-password'}
+              />
+              <button type="button" id="toggle-pass" class="tectra-pass-toggle" aria-label="Toggle password visibility">
+                {CMS_CONFIG.locale === 'en' ? 'Show' : 'देखें'}
+              </button>
+            </div>
+          </div>
+
+          <p id="auth-error" class="tectra-error" hidden></p>
+
+          <button type="submit" class="tectra-submit" id="auth-submit-btn">
+            {hasAnyUser ? `${t.auth.signInBtn} →` : (CMS_CONFIG.locale === 'en' ? 'Create Admin Account →' : 'एडमिन अकाउंट बनाएं →')}
+          </button>
+        </form>
+
+        <div class="tectra-foot">
+          <a href="/">{t.auth.backToSite}</a>
+          <span>TectraCMS by <a href="https://tectrom.com" target="_blank" rel="noopener noreferrer">Tectrom</a></span>
+        </div>
+      </div>
+    </main>
+
+    <script is:inline>
+      const form = document.getElementById('auth-form');
+      const errEl = document.getElementById('auth-error');
+      const btn = document.getElementById('auth-submit-btn');
+      const passInput = document.getElementById('auth-password');
+      const togglePass = document.getElementById('toggle-pass');
+
+      togglePass?.addEventListener('click', () => {
+        if (!passInput) return;
+        const isPass = passInput.type === 'password';
+        passInput.type = isPass ? 'text' : 'password';
+        togglePass.textContent = isPass ? 'छुपाएं' : 'देखें';
+      });
+
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          errEl.hidden = true;
+          const origText = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = form.getAttribute('data-signing-in') || 'Signing in...';
+          const mode = form.getAttribute('data-mode');
+          const next = form.getAttribute('data-next') || '/newsroom';
+          const fd = new FormData(form);
+          const endpoint = mode === 'signup' ? '/api/auth/sign-up/email' : '/api/auth/sign-in/email';
+          const payload = {
+            email: String(fd.get('email') || '').trim(),
+            password: String(fd.get('password') || ''),
+            ...(mode === 'signup' ? { name: String(fd.get('name') || '').trim() } : {}),
+          };
+          try {
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data?.message || data?.error || form.getAttribute('data-invalid-creds') || 'Invalid credentials');
+            window.location.href = next;
+          } catch (err) {
+            errEl.textContent = err.message || 'Authentication error';
+            errEl.hidden = false;
+            btn.disabled = false;
+            btn.textContent = origText;
+          }
+        });
+      }
+    </script>
+
+    <style>
+      * { box-sizing: border-box; }
+      .tectra-auth-body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+        background:
+          radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.16), transparent 45%),
+          radial-gradient(circle at 85% 80%, rgba(180, 83, 9, 0.14), transparent 45%),
+          linear-gradient(145deg, #0b1f1a 0%, #0f172a 55%, #111827 100%);
+        color: #111827;
+        display: grid;
+        place-items: center;
+        padding: 24px 16px;
+      }
+      .tectra-auth-shell {
+        width: 100%;
+        max-width: 430px;
+      }
+      .tectra-auth-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 32px 28px 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .tectra-auth-head {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 24px;
+      }
+      .tectra-pill {
+        display: inline-flex;
+        width: fit-content;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+      }
+      .tectra-auth-head h1 {
+        margin: 0;
+        font-family: 'Mukta', system-ui, sans-serif;
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1.2;
+        color: #0f172a;
+      }
+      .tectra-auth-head p {
+        margin: 0;
+        font-size: 14px;
+        color: #475569;
+        line-height: 1.5;
+      }
+      .tectra-form {
+        display: grid;
+        gap: 16px;
+      }
+      .tectra-field {
+        display: grid;
+        gap: 6px;
+      }
+      .tectra-field label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #1e293b;
+      }
+      .tectra-field input {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 15px;
+        font-family: inherit;
+        color: #0f172a;
+        background: #f8fafc;
+        transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      }
+      .tectra-field input:focus {
+        outline: none;
+        border-color: #0f766e;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+      }
+      .tectra-pass-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .tectra-pass-wrap input {
+        padding-right: 64px;
+      }
+      .tectra-pass-toggle {
+        position: absolute;
+        right: 8px;
+        background: transparent;
+        border: none;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+      }
+      .tectra-pass-toggle:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+      }
+      .tectra-error {
+        margin: 0;
+        padding: 10px 12px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 8px;
+      }
+      .tectra-submit {
+        margin-top: 2px;
+        width: 100%;
+        padding: 12px 16px;
+        border: none;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #0f766e 0%, #065f46 100%);
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+        transition: transform 0.1s ease, opacity 0.15s ease;
+      }
+      .tectra-submit:hover {
+        opacity: 0.95;
+      }
+      .tectra-submit:active {
+        transform: translateY(1px);
+      }
+      .tectra-submit:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+      .tectra-foot {
+        margin-top: 22px;
+        padding-top: 16px;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: #64748b;
+      }
+      .tectra-foot a {
+        color: #0f766e;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .tectra-foot a:hover {
+        text-decoration: underline;
+      }
+      @media (max-width: 480px) {
+        .tectra-auth-card {
+          padding: 24px 20px 20px;
+        }
+      }
+    </style>
+  </body>
+</html>
