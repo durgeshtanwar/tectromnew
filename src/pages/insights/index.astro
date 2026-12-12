@@ -1,0 +1,107 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { env } from 'cloudflare:workers';
+
+let posts: any[] = [];
+try {
+  const db = (env as any)?.DB;
+  if (db) {
+    const res = await db
+      .prepare(
+        `SELECT id, slug, title, excerpt, published_at, featured_image
+         FROM ec_posts
+         WHERE status = 'published' AND deleted_at IS NULL
+         ORDER BY COALESCE(published_at, updated_at, created_at) DESC
+         LIMIT 24`
+      )
+      .all();
+    posts = res?.results || [];
+  }
+} catch {
+  posts = [];
+}
+---
+
+<SiteLayout
+  title="Insights — Edge Engineering, SaaS & Growth Notes | Tectrom"
+  description="Technical articles and growth playbooks from Tectrom on Astro, Cloudflare Workers, TectraCMS, AI agents, and paid acquisition."
+  currentPath="/insights"
+>
+  <section class="border-b-[2.5px] border-[#0F172A] bg-[#FAF8F5]">
+    <div class="mx-auto max-w-[1360px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+      <span class="inline-block border-2 border-[#0F172A] bg-[#FDE047] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#0F172A]">
+        Engineering &amp; Growth Journal
+      </span>
+      <h1 data-hero-headline class="mt-4 font-display text-4xl font-extrabold leading-[1.03] text-[#0F172A] sm:text-6xl">
+        Insights
+      </h1>
+      <p data-hero-reveal class="mt-4 max-w-2xl text-lg leading-relaxed text-[#475569]">
+        Field notes on edge web architecture, WordPress-to-Cloudflare migrations, AI automation, and performance marketing.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-[#FAF8F5] py-14 lg:py-16">
+    <div class="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+      {posts.length === 0 ? (
+        <div class="ink-box bg-white p-8">
+          <span class="font-mono text-xs font-bold uppercase tracking-widest text-[#1D4ED8]">
+            Editorial Queue
+          </span>
+          <h2 class="mt-2 font-display text-2xl font-extrabold text-[#0F172A]">
+            First Articles Publishing Soon
+          </h2>
+          <p class="mt-2 text-sm text-[#475569]">
+            Publish articles from{' '}
+            <a href="/newsroom" class="font-semibold text-[#1D4ED8] underline">
+              /newsroom
+            </a>{' '}
+            to populate Insights.
+          </p>
+        </div>
+      ) : (
+        <div data-stagger-grid class="border-t-[2.5px] border-[#0F172A]">
+          {posts.map((post, idx) => (
+            <article
+              data-stagger-item
+              class="ledger-row grid gap-4 border-b-2 border-[#0F172A] bg-white px-5 py-6 md:grid-cols-12 md:items-center md:gap-6"
+            >
+              <div class="md:col-span-3">
+                <span class="font-mono text-xs font-bold text-[#1D4ED8]">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                {post.published_at && (
+                  <div class="mt-1 font-mono text-xs uppercase tracking-wider text-[#475569]">
+                    {new Date(post.published_at).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </div>
+                )}
+              </div>
+              <div class="md:col-span-7">
+                <h2 class="font-display text-xl font-extrabold text-[#0F172A]">
+                  <a href={`/insights/${post.slug}`} class="no-underline hover:text-[#1D4ED8]">
+                    {post.title}
+                  </a>
+                </h2>
+                {post.excerpt && (
+                  <p class="mt-2 text-sm leading-relaxed text-[#475569]">{post.excerpt}</p>
+                )}
+              </div>
+              <div class="flex md:col-span-2 md:justify-end">
+                <a
+                  href={`/insights/${post.slug}`}
+                  class="ink-box-hard inline-flex min-h-[40px] items-center bg-[#FDE047] px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0F172A] no-underline hover:bg-[#1D4ED8] hover:text-white"
+                >
+                  Read →
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+</SiteLayout>

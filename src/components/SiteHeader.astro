@@ -1,0 +1,216 @@
+---
+import { env } from 'cloudflare:workers';
+import { CMS_CONFIG } from '../config/cms.config';
+import { SERVICE_PILLARS } from '../data/tectromCatalog';
+
+interface Props {
+  currentPath?: string;
+}
+
+interface NavItem {
+  id?: string;
+  label: string;
+  url: string;
+  children?: { label: string; url: string; tag?: string }[];
+}
+
+const { currentPath = '/' } = Astro.props;
+
+const SERVICE_CHILDREN = SERVICE_PILLARS.map((p) => ({
+  label: p.title,
+  url: `/services/${p.slug}`,
+  tag: p.tag,
+}));
+
+const FALLBACK_NAV: NavItem[] = [
+  { label: 'Services', url: '/services', children: SERVICE_CHILDREN },
+  { label: 'Work', url: '/work' },
+  { label: 'Insights', url: '/insights' },
+  { label: 'About', url: '/about' },
+  { label: 'Contact', url: '/contact' },
+];
+
+let navItems: NavItem[] = FALLBACK_NAV;
+try {
+  const db = (env as any)?.DB;
+  if (db) {
+    const res = await db
+      .prepare(
+        `SELECT mi.id, mi.label, mi.custom_url AS url, mi.parent_id
+         FROM _emdash_menu_items mi
+         JOIN _emdash_menus m ON m.id = mi.menu_id
+         WHERE m.name = 'primary'
+         ORDER BY mi.sort_order ASC, mi.created_at ASC`
+      )
+      .all();
+    const rows = Array.isArray(res?.results) ? res.results : [];
+    if (rows.length > 0) {
+      const top = rows.filter((r: any) => !r.parent_id && r?.label && r?.url);
+      const byParent = new Map<string, { label: string; url: string }[]>();
+      for (const r of rows) {
+        if (r.parent_id && r?.label && r?.url) {
+          const pid = String(r.parent_id);
+          if (!byParent.has(pid)) byParent.set(pid, []);
+          byParent.get(pid)!.push({ label: String(r.label), url: String(r.url) });
+        }
+      }
+      if (top.length > 0) {
+        navItems = top.map((r: any) => {
+          const url = String(r.url);
+          const dbChildren = byParent.get(String(r.id)) || [];
+          const children =
+            dbChildren.length > 0
+              ? dbChildren
+              : url === '/services'
+              ? SERVICE_CHILDREN
+              : undefined;
+          return {
+            id: String(r.id),
+            label: String(r.label),
+            url,
+            ...(children && children.length > 0 ? { children } : {}),
+          };
+        });
+      }
+    }
+  }
+} catch {
+  navItems = FALLBACK_NAV;
+}
+---
+
+<header class="sticky top-0 z-40 border-b-[2.5px] border-[#0F172A] bg-[#FAF8F5]/95 backdrop-blur-sm">
+  <div class="mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
+    <a href="/" class="flex min-h-[44px] items-center gap-2.5 text-[#0F172A] no-underline">
+      <span class="inline-flex h-8 w-8 items-center justify-center border-2 border-[#0F172A] bg-[#FDE047] font-mono text-sm font-bold text-[#0F172A]">
+        T
+      </span>
+      <span class="font-display text-xl font-bold tracking-tight text-[#0F172A]">
+        {CMS_CONFIG.siteName}
+      </span>
+    </a>
+
+    <nav aria-label="Primary Navigation" class="hidden items-center gap-6 md:flex">
+      {navItems.map((item) => {
+        const active =
+          item.url === '/'
+            ? currentPath === '/'
+            : currentPath === item.url || currentPath.startsWith(`${item.url}/`);
+        const hasChildren = Boolean(item.children && item.children.length > 0);
+        return hasChildren ? (
+          <div class="group relative">
+            <a
+              href={item.url}
+              class:list={[
+                'inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors no-underline',
+                active ? 'text-[#1D4ED8]' : 'text-[#0F172A] hover:text-[#1D4ED8]',
+              ]}
+            >
+              <span>{item.label}</span>
+              <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </a>
+            <div class="invisible absolute left-0 top-full z-50 w-72 translate-y-1.5 border-[2.5px] border-[#0F172A] bg-[#FAF8F5] p-2 opacity-0 shadow-[4px_4px_0_#0F172A] transition-all duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+              {item.children!.map((sub) => {
+                const subActive = currentPath === sub.url;
+                return (
+                  <a
+                    href={sub.url}
+                    class:list={[
+                      'block border-b border-[#0F172A]/15 px-3 py-2.5 no-underline transition-colors last:border-b-0',
+                      subActive ? 'bg-[#FDE047] text-[#0F172A]' : 'text-[#0F172A] hover:bg-white',
+                    ]}
+                  >
+                    {sub.tag && (
+                      <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1D4ED8]">
+                        {sub.tag}
+                      </div>
+                    )}
+                    <div class="text-sm font-bold">{sub.label}</div>
+                  </a>
+                );
+              })}
+              <div class="mt-1 border-t-2 border-[#0F172A] pt-1">
+                <a
+                  href="/services"
+                  class="block px-3 py-2 font-mono text-xs font-bold uppercase text-[#1D4ED8] no-underline hover:bg-white"
+                >
+                  All Capabilities →
+                </a>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <a
+            href={item.url}
+            class:list={[
+              'inline-flex min-h-[44px] items-center font-mono text-xs font-semibold uppercase tracking-wider transition-colors no-underline',
+              active ? 'text-[#1D4ED8]' : 'text-[#0F172A] hover:text-[#1D4ED8]',
+            ]}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a
+        href="/contact#inquiry"
+        class="btn-primary hidden min-h-[44px] items-center border-2 border-[#0F172A] bg-[#1D4ED8] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white transition-transform hover:-translate-y-0.5 active:translate-y-0 sm:inline-flex"
+      >
+        Start a Project →
+      </a>
+      <button
+        type="button"
+        id="tectrom-mobile-nav-btn"
+        class="inline-flex h-11 w-11 items-center justify-center border-2 border-[#0F172A] bg-white font-mono text-base font-bold text-[#0F172A] md:hidden"
+        aria-label="Open menu"
+        aria-expanded="false"
+      >
+        ☰
+      </button>
+    </div>
+  </div>
+
+  <div id="tectrom-mobile-nav" class="hidden border-t-2 border-[#0F172A] bg-[#FAF8F5] px-4 py-4 md:hidden">
+    <div class="flex flex-col gap-1">
+      {navItems.map((item) => (
+        <div>
+          <a href={item.url} class="flex min-h-[44px] items-center font-mono text-xs font-bold uppercase tracking-wider text-[#0F172A] no-underline">
+            {item.label}
+          </a>
+          {item.children && item.children.length > 0 && (
+            <div class="mb-2 ml-3 flex flex-col gap-1 border-l-2 border-[#0F172A] pl-3">
+              {item.children.map((sub) => (
+                <a href={sub.url} class="flex min-h-[40px] items-center text-sm font-medium text-[#0F172A] no-underline hover:text-[#1D4ED8]">
+                  {sub.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+      <a
+        href="/contact#inquiry"
+        class="mt-3 inline-flex min-h-[44px] items-center justify-center border-2 border-[#0F172A] bg-[#1D4ED8] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white no-underline"
+      >
+        Start a Project →
+      </a>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  document.addEventListener('astro:page-load', () => {
+    const btn = document.getElementById('tectrom-mobile-nav-btn');
+    const menu = document.getElementById('tectrom-mobile-nav');
+    if (!btn || !menu || btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      const hidden = menu.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+    });
+  });
+</script>

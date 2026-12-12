@@ -1,35 +1,375 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SplitMechanismHero from '../components/SplitMechanismHero.astro';
 import BlockRenderer from '../components/blocks/BlockRenderer.astro';
 import DynamicForm from '../components/blocks/DynamicForm.astro';
-import { CMS_CONFIG } from '../config/cms.config';
-import { getCmsPageBySlug } from '../lib/headlessCms';
+import { getCmsBlockBySlug, getCmsFormBySlug } from '../lib/headlessCms';
+import {
+  SERVICE_PILLARS,
+  FLAGSHIP_PRODUCTS,
+  CASE_STUDIES,
+  CLIENT_TESTIMONIALS,
+  TECTROM_FAQS,
+} from '../data/tectromCatalog';
 
-const homePage = await getCmsPageBySlug('home');
+const [heroBlock, servicesBlock, portfolioBlock, testimonialsBlock, faqBlock, inquiryForm] =
+  await Promise.all([
+    getCmsBlockBySlug('home-hero'),
+    getCmsBlockBySlug('services-grid'),
+    getCmsBlockBySlug('portfolio-grid'),
+    getCmsBlockBySlug('testimonials'),
+    getCmsBlockBySlug('faq'),
+    getCmsFormBySlug('project-inquiry'),
+  ]);
+
+const editorialIndex = [
+  ...FLAGSHIP_PRODUCTS.map((p) => ({
+    slug: p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    title: `${p.name} — ${p.badge}`,
+    client: 'Tectrom Product',
+    category: 'SYSTEMS',
+    metric: p.badge,
+    summary: p.summary,
+    stack: ['Flagship Product', 'Tectrom IP'],
+    url: '/work',
+  })),
+  ...CASE_STUDIES.map((cs) => ({
+    slug: cs.slug,
+    title: cs.title,
+    client: cs.client,
+    category: cs.category === 'AI & Growth' ? 'NOISE' : 'SYSTEMS',
+    metric: cs.metric,
+    summary: cs.summary,
+    stack: cs.stack,
+    url: cs.url || '/work',
+  })),
+];
+
+const faqLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: TECTROM_FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+});
 ---
 
-<BaseLayout
-  title={homePage?.seo_title || `${CMS_CONFIG.siteName} — Digital Solutions & Web Engineering`}
-  description={homePage?.seo_description || `${CMS_CONFIG.siteName} builds high-performance websites and digital platforms.`}
+<SiteLayout
+  title="Tectrom — Make Noise. Build Systems. | Edge Engineering & Growth Studio"
+  description="11+ years & 100+ projects. i-Start Rajasthan recognized studio uniting Cloudflare/Astro web engineering, custom SaaS, AI agents, and 6X+ ROAS marketing."
   currentPath="/"
+  includeOrgJsonLd={true}
 >
-  <section class="container" style="padding: 48px 0;">
-    {homePage ? (
-      <>
-        <h1>{homePage.title}</h1>
-        {homePage.body_html && <div set:html={homePage.body_html} />}
-        {homePage.sections.map((sec) =>
-          sec.kind === 'block' ? <BlockRenderer slug={sec.slug} /> : <DynamicForm slug={sec.slug} />
-        )}
-      </>
+  <!-- Band 1: Split-Reality Mechanism Hero -->
+  {heroBlock ? (
+    <section class="mx-auto max-w-[1280px] px-4 pt-8 sm:px-6 lg:px-8">
+      <BlockRenderer block={heroBlock} />
+    </section>
+  ) : (
+    <SplitMechanismHero />
+  )}
+
+  <!-- Band 2: Interactive Numbered Service Ledger (01 - 04) -->
+  <section class="mx-auto max-w-[1280px] px-4 py-16 sm:px-6 lg:px-8">
+    {servicesBlock ? (
+      <BlockRenderer block={servicesBlock} />
     ) : (
-      <div style="max-width: 720px; display: grid; gap: 16px;">
-        <h1>{CMS_CONFIG.siteName}</h1>
-        <p style="font-size: 1.125rem; color: #475569; line-height: 1.65;">
-          Welcome to {CMS_CONFIG.siteName}. Manage pages, content blocks, and dynamic forms in{' '}
-          <a href="/newsroom">/newsroom</a>.
-        </p>
+      <div>
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-[2.5px] border-[#0F172A] pb-4">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-widest text-[#1D4ED8]">
+              02 / CAPABILITY LEDGER
+            </span>
+            <h2 class="mt-1 font-display text-3xl font-bold text-[#0F172A] sm:text-4xl">
+              Four Disciplines. One Studio.
+            </h2>
+          </div>
+          <a href="/services" class="font-mono text-xs font-bold uppercase text-[#1D4ED8] hover:underline">
+            All Services →
+          </a>
+        </div>
+
+        <div data-stagger-grid class="divide-y-2 divide-[#0F172A] border-b-2 border-[#0F172A]">
+          {SERVICE_PILLARS.map((pillar, idx) => {
+            const isNoise = pillar.slug === 'performance-marketing-growth' || pillar.slug === 'ai-agents-automation';
+            return (
+              <details data-stagger-item class="ledger-row group py-5" open={idx === 0}>
+                <summary class="flex min-h-[44px] cursor-pointer list-none flex-wrap items-center justify-between gap-4">
+                  <div class="flex items-center gap-4 sm:gap-6">
+                    <span class="font-mono text-sm font-bold text-[#475569]">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <h3 class="font-display text-xl font-bold text-[#0F172A] group-hover:text-[#1D4ED8] sm:text-2xl">
+                      {pillar.title}
+                    </h3>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span
+                      class:list={[
+                        'border-2 border-[#0F172A] px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase',
+                        isNoise ? 'bg-[#1D4ED8] text-white' : 'bg-[#FDE047] text-[#0F172A]',
+                      ]}
+                    >
+                      {isNoise ? 'NOISE' : 'SYSTEMS'}
+                    </span>
+                    <span class="font-mono text-xs font-bold text-[#0F172A]">+</span>
+                  </div>
+                </summary>
+                <div class="mt-4 grid gap-6 pl-0 sm:pl-10 lg:grid-cols-12">
+                  <p class="max-w-[65ch] text-sm leading-relaxed text-[#475569] lg:col-span-5">
+                    {pillar.summary}
+                  </p>
+                  <ul class="space-y-1.5 text-sm text-[#0F172A] lg:col-span-5">
+                    {pillar.capabilities.map((cap) => (
+                      <li class="flex items-start gap-2">
+                        <span class="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#1D4ED8]"></span>
+                        <span>{cap}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="flex items-start lg:col-span-2 lg:justify-end">
+                    <a
+                      href={`/services/${pillar.slug}`}
+                      class="inline-flex min-h-[44px] items-center border-2 border-[#0F172A] bg-white px-3.5 py-2 font-mono text-xs font-bold uppercase text-[#0F172A] hover:bg-[#FDE047]"
+                    >
+                      Inspect →
+                    </a>
+                  </div>
+                </div>
+              </details>
+            );
+          })}
+        </div>
       </div>
     )}
   </section>
-</BaseLayout>
+
+  <!-- Band 3: Asymmetric Two-Column Editorial Index (Selected Work & Flagship Products) -->
+  <section class="border-y-[2.5px] border-[#0F172A] bg-white py-16">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="font-mono text-xs font-bold uppercase tracking-widest text-[#1D4ED8]">
+            03 / EDITORIAL INDEX
+          </span>
+          <h2 class="mt-1 font-display text-3xl font-bold text-[#0F172A] sm:text-4xl">
+            Products &amp; Case Studies ({editorialIndex.length})
+          </h2>
+        </div>
+        <a href="/work" class="font-mono text-xs font-bold uppercase text-[#1D4ED8] hover:underline">
+          Full Archive →
+        </a>
+      </div>
+
+      {portfolioBlock ? (
+        <BlockRenderer block={portfolioBlock} />
+      ) : (
+        <div class="grid gap-8 lg:grid-cols-12">
+          <!-- Left Scrollable / Selectable Index -->
+          <div class="min-w-0 divide-y divide-[#0F172A]/20 border-y-2 border-[#0F172A] lg:col-span-6">
+            {editorialIndex.map((item, idx) => (
+              <button
+                type="button"
+                data-index-item={JSON.stringify(item)}
+                class:list={[
+                  'work-index-btn flex min-h-[44px] w-full min-w-0 cursor-pointer items-center justify-between gap-3 px-3 py-3 text-left transition-colors',
+                  idx === 0 ? 'bg-[#FDE047] font-bold' : 'bg-white hover:bg-[#FAF8F5]',
+                ]}
+              >
+                <span class="min-w-0 truncate text-sm text-[#0F172A]">{item.title}</span>
+                <span class="shrink-0 font-mono text-[11px] font-semibold text-[#1D4ED8]">
+                  {item.metric}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <!-- Right Sticky Live Spec / Outcome Panel -->
+          <div class="min-w-0 lg:col-span-6">
+            <div
+              id="work-spec-panel"
+              class="ink-box-hard sticky top-24 bg-white p-6 sm:p-8"
+            >
+              <div class="flex items-center justify-between gap-2 border-b-2 border-[#0F172A] pb-3">
+                <span id="wsp-client" class="font-mono text-xs font-bold uppercase text-[#475569]">
+                  {editorialIndex[0].client}
+                </span>
+                <span id="wsp-metric" class="border border-[#0F172A] bg-[#FDE047] px-2.5 py-0.5 font-mono text-xs font-bold text-[#0F172A]">
+                  {editorialIndex[0].metric}
+                </span>
+              </div>
+              <h3 id="wsp-title" class="mt-4 font-display text-2xl font-bold text-[#0F172A]">
+                {editorialIndex[0].title}
+              </h3>
+              <p id="wsp-summary" class="mt-3 max-w-[65ch] text-sm leading-relaxed text-[#475569]">
+                {editorialIndex[0].summary}
+              </p>
+              <div id="wsp-stack" class="mt-5 flex flex-wrap gap-2">
+                {editorialIndex[0].stack.map((s) => (
+                  <span class="border border-[#0F172A] bg-[#FAF8F5] px-2.5 py-1 font-mono text-xs font-semibold text-[#0F172A]">
+                    {s}
+                  </span>
+                ))}
+              </div>
+              <div class="mt-6 border-t border-[#0F172A]/20 pt-4">
+                <a
+                  id="wsp-link"
+                  href={editorialIndex[0].url}
+                  class="inline-flex min-h-[44px] items-center font-mono text-xs font-bold uppercase text-[#1D4ED8] hover:underline"
+                >
+                  Inspect Case Study →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- Band 4: Full-Bleed Credentials Ticker + Broadsheet Pull-Quotes -->
+  <section class="border-b-[2.5px] border-[#0F172A] bg-[#0F172A] py-4 text-[#FDE047]">
+    <div class="mx-auto grid max-w-[1280px] grid-cols-1 gap-2 px-4 font-mono text-xs font-bold uppercase tracking-widest sm:grid-cols-2 sm:px-6 lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-4 lg:px-8">
+      <span>11+ YEARS IN PRODUCTION</span>
+      <span>100+ PROJECTS DELIVERED</span>
+      <span>i-START RAJASTHAN RECOGNIZED</span>
+      <span>6X+ VERIFIED ROAS</span>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-[1280px] px-4 py-16 sm:px-6 lg:px-8">
+    {testimonialsBlock ? (
+      <BlockRenderer block={testimonialsBlock} />
+    ) : (
+      <div>
+        <span class="font-mono text-xs font-bold uppercase tracking-widest text-[#1D4ED8]">
+          04 / CLIENT PULL-QUOTES
+        </span>
+        <div class="mt-8 grid gap-10 md:grid-cols-2">
+          {CLIENT_TESTIMONIALS.slice(0, 2).map((item, idx) => (
+            <blockquote
+              class:list={[
+                'border-l-4 pl-6',
+                idx === 0 ? 'border-[#1D4ED8]' : 'border-[#0F172A]',
+              ]}
+            >
+              <p class="font-display text-xl font-bold leading-snug text-[#0F172A] sm:text-2xl">
+                “{item.quote}”
+              </p>
+              <footer class="mt-4 font-mono text-xs font-bold uppercase tracking-wider text-[#475569]">
+                — {item.author}, {item.role}
+              </footer>
+            </blockquote>
+          ))}
+        </div>
+      </div>
+    )}
+  </section>
+
+  <!-- Band 5: Split FAQ Ledger + Architectural Project Brief -->
+  <section class="mx-auto max-w-[1280px] px-4 pb-16 sm:px-6 lg:px-8">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        {faqBlock ? (
+          <BlockRenderer block={faqBlock} />
+        ) : (
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-widest text-[#1D4ED8]">
+              05 / FAQ LEDGER
+            </span>
+            <h2 class="mt-2 mb-6 font-display text-3xl font-bold text-[#0F172A]">
+              Technical &amp; Delivery Answers
+            </h2>
+            <div class="divide-y-2 divide-[#0F172A] border-y-2 border-[#0F172A]">
+              {TECTROM_FAQS.map((f) => (
+                <details class="py-4">
+                  <summary class="min-h-[44px] cursor-pointer font-display text-base font-bold text-[#0F172A]">
+                    {f.q}
+                  </summary>
+                  <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-[#475569]">{f.a}</p>
+                </details>
+              ))}
+            </div>
+            <script type="application/ld+json" set:html={faqLd} />
+          </div>
+        )}
+      </div>
+
+      <div class="tectra-brief-wrap lg:col-span-6">
+        {inquiryForm ? (
+          <DynamicForm slug="project-inquiry" />
+        ) : (
+          <div class="ink-box-hard p-7">
+            <span class="font-mono text-xs font-bold uppercase tracking-widest text-[#1D4ED8]">
+              PROJECT BRIEF
+            </span>
+            <h2 class="mt-2 font-display text-2xl font-bold text-[#0F172A]">
+              Start a Project With Tectrom
+            </h2>
+            <p class="mt-2 text-sm text-[#475569]">
+              Share your goals for Edge Web Engineering, SaaS, AI Automation, or Paid Growth.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a
+                href="/contact#inquiry"
+                class="inline-flex min-h-[44px] items-center border-2 border-[#0F172A] bg-[#1D4ED8] px-5 py-2.5 font-mono text-xs font-bold uppercase text-white"
+              >
+                Open Brief Form →
+              </a>
+              <a
+                href="https://wa.me/916375875575"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-[44px] items-center border-2 border-[#0F172A] bg-[#FDE047] px-5 py-2.5 font-mono text-xs font-bold uppercase text-[#0F172A]"
+              >
+                WhatsApp +91-6375875575
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    document.addEventListener('astro:page-load', () => {
+      const btns = document.querySelectorAll('[data-index-item]');
+      const clientEl = document.getElementById('wsp-client');
+      const metricEl = document.getElementById('wsp-metric');
+      const titleEl = document.getElementById('wsp-title');
+      const summaryEl = document.getElementById('wsp-summary');
+      const stackEl = document.getElementById('wsp-stack');
+      const linkEl = document.getElementById('wsp-link');
+      if (!btns.length || !titleEl) return;
+
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = JSON.parse(btn.getAttribute('data-index-item') || '{}');
+          btns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-[#FDE047]', active);
+            b.classList.toggle('font-bold', active);
+            b.classList.toggle('bg-white', !active);
+          });
+          if (clientEl) clientEl.textContent = item.client || '';
+          if (metricEl) metricEl.textContent = item.metric || '';
+          if (titleEl) titleEl.textContent = item.title || '';
+          if (summaryEl) summaryEl.textContent = item.summary || '';
+          if (stackEl && Array.isArray(item.stack)) {
+            stackEl.innerHTML = item.stack
+              .map(
+                (s) =>
+                  `<span class="border border-[#0F172A] bg-[#FAF8F5] px-2.5 py-1 font-mono text-xs font-semibold text-[#0F172A]">${s}</span>`
+              )
+              .join('');
+          }
+          if (linkEl && item.url) {
+            linkEl.setAttribute('href', item.url);
+          }
+        });
+      });
+    });
+  </script>
+</SiteLayout>

@@ -1,0 +1,40 @@
+---
+import NewsroomLayout from '../../../layouts/NewsroomLayout.astro';
+import PageEditor from '../../../components/PageEditor';
+import { env } from 'cloudflare:workers';
+import { isModuleEnabled } from '../../../config/cms.config';
+import { requireNewsroomAuth } from '../../../lib/newsroomAuth';
+
+if (!isModuleEnabled('pages')) return new Response(null, { status: 404 });
+
+const auth = await requireNewsroomAuth(Astro.request, ['admin', 'editor']);
+if (!auth) return Astro.redirect('/sign-in?next=%2Fnewsroom%2Fpages%2Fnew');
+if (auth.forbidden) return Astro.redirect('/newsroom');
+
+const db = (env as any).DB;
+let blocks: any[] = [];
+let forms: any[] = [];
+
+try {
+  const [bRes, fRes] = await Promise.all([
+    db.prepare(`SELECT slug, title, block_type FROM cms_blocks WHERE is_active = 1 ORDER BY title ASC`).all(),
+    db.prepare(`SELECT slug, title FROM cms_forms WHERE is_active = 1 ORDER BY title ASC`).all(),
+  ]);
+  blocks = bRes?.results || [];
+  forms = fRes?.results || [];
+} catch {}
+---
+
+<NewsroomLayout title="New Page" activeNav="pages">
+  <div style="margin-bottom:14px;">
+    <a href="/newsroom/pages" style="font-size:13px;font-weight:600;color:#1d4ed8;text-decoration:none;">
+      ← Back to All Pages
+    </a>
+  </div>
+  <PageEditor
+    client:only="react"
+    mode="create"
+    availableBlocks={blocks}
+    availableForms={forms}
+  />
+</NewsroomLayout>

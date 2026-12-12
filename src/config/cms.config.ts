@@ -46,6 +46,7 @@ export const CMS_CONFIG: CmsConfig = {
   siteUrl: "https://tectrom.com",
   trustedOrigins: [
     "https://tectrom.com",
+    "https://tectrom-com.durgeshprojects.workers.dev",
     'http://localhost:4321',
     'http://localhost:4322',
   ],

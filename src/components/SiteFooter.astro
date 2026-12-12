@@ -1,0 +1,70 @@
+---
+import { TECTROM_OFFICE } from '../data/tectromCatalog';
+import SocialLinksWidget from './SocialLinksWidget.astro';
+---
+
+<footer class="mt-20 border-t-[2.5px] border-[#0F172A] bg-[#0F172A] text-[#FAF8F5]">
+  <div class="mx-auto grid max-w-[1280px] gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+    <div class="space-y-4">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-8 w-8 items-center justify-center border-2 border-[#FDE047] bg-[#FDE047] font-mono text-sm font-bold text-[#0F172A]">
+          T
+        </span>
+        <span class="font-display text-xl font-bold text-white">Tectrom</span>
+      </div>
+      <p class="text-sm leading-relaxed text-slate-300">
+        Split-discipline studio: 6X+ ROAS performance marketing paired with edge web &amp; SaaS engineering.
+      </p>
+      <p class="inline-flex items-center gap-2 border border-[#FDE047]/40 bg-[#FDE047]/10 px-3 py-1 font-mono text-[11px] font-semibold text-[#FDE047]">
+        i-Start Rajasthan Recognized
+      </p>
+      <SocialLinksWidget placement="footer" />
+    </div>
+
+    <div>
+      <h3 class="mb-4 font-mono text-xs font-bold uppercase tracking-widest text-[#FDE047]">Capabilities</h3>
+      <ul class="space-y-2.5 text-sm">
+        <li><a href="/services/web-edge-engineering" class="text-slate-300 transition-colors hover:text-[#FDE047]">Web &amp; Edge Engineering</a></li>
+        <li><a href="/services/custom-saas-engineering" class="text-slate-300 transition-colors hover:text-[#FDE047]">Custom SaaS &amp; Platforms</a></li>
+        <li><a href="/services/ai-agents-automation" class="text-slate-300 transition-colors hover:text-[#FDE047]">AI Agents &amp; Automation</a></li>
+        <li><a href="/services/performance-marketing-growth" class="text-slate-300 transition-colors hover:text-[#FDE047]">Performance Marketing &amp; SEO</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h3 class="mb-4 font-mono text-xs font-bold uppercase tracking-widest text-[#FDE047]">Studio</h3>
+      <ul class="space-y-2.5 text-sm">
+        <li><a href="/work" class="text-slate-300 transition-colors hover:text-[#FDE047]">Work &amp; Case Studies</a></li>
+        <li><a href="/insights" class="text-slate-300 transition-colors hover:text-[#FDE047]">Engineering Insights</a></li>
+        <li><a href="/about" class="text-slate-300 transition-colors hover:text-[#FDE047]">About Tectrom</a></li>
+        <li><a href="/contact" class="text-slate-300 transition-colors hover:text-[#FDE047]">Contact &amp; Inquiry</a></li>
+        <li><a href="/sitemap.xml" class="text-slate-300 transition-colors hover:text-[#FDE047]">Sitemap</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h3 class="mb-4 font-mono text-xs font-bold uppercase tracking-widest text-[#FDE047]">Bikaner Studio</h3>
+      <address class="space-y-2 text-sm not-italic text-slate-300">
+        <p>{TECTROM_OFFICE.address}</p>
+        <p>
+          <a href={`tel:${TECTROM_OFFICE.phonePrimary}`} class="font-mono text-xs text-white hover:text-[#FDE047]">
+            {TECTROM_OFFICE.phonePrimary}
+          </a>
+        </p>
+        <p>
+          <a href={`mailto:${TECTROM_OFFICE.email}`} class="font-mono text-xs text-white hover:text-[#FDE047]">
+            {TECTROM_OFFICE.email}
+          </a>
+        </p>
+        <p class="font-mono text-xs text-slate-400">{TECTROM_OFFICE.hours}</p>
+      </address>
+    </div>
+  </div>
+
+  <div class="border-t border-white/15">
+    <div class="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-3 px-4 py-5 font-mono text-xs text-slate-400 sm:flex-row sm:px-6 lg:px-8">
+      <span>© {new Date().getFullYear()} {TECTROM_OFFICE.legalName}.</span>
+      <span>Astro SSR • Cloudflare Workers • TectraCMS</span>
+    </div>
+  </div>
+</footer>

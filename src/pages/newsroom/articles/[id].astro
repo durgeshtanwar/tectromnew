@@ -1,0 +1,69 @@
+---
+import NewsroomLayout from '../../../layouts/NewsroomLayout.astro';
+import TiptapEditor from '../../../components/TiptapEditor';
+import { env } from 'cloudflare:workers';
+import { requireNewsroomAuth } from '../../../lib/newsroomAuth';
+
+const auth = await requireNewsroomAuth(Astro.request);
+if (!auth) return Astro.redirect(`/sign-in?next=${encodeURIComponent(Astro.url.pathname)}`);
+
+const id = String(Astro.params.id || '').trim();
+const db = (env as any)?.DB;
+
+let post: any = null;
+try {
+  if (db && id) {
+    post = await db
+      .prepare(
+        `SELECT id, title, slug, excerpt, content, status, featured_image
+         FROM ec_posts
+         WHERE id = ? AND deleted_at IS NULL
+         LIMIT 1`
+      )
+      .bind(id)
+      .first();
+  }
+} catch {}
+
+if (!post) {
+  return new Response('Article not found', { status: 404 });
+}
+
+let featuredUrl = '';
+if (post.featured_image) {
+  const raw = String(post.featured_image).trim();
+  if (raw.startsWith('{')) {
+    try {
+      const obj = JSON.parse(raw);
+      featuredUrl = String(obj?.url || obj?.src || '');
+    } catch {
+      featuredUrl = '';
+    }
+  } else {
+    featuredUrl = raw;
+  }
+}
+---
+
+<NewsroomLayout title={`Edit: ${post.title}`} activeNav="articles">
+  <div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <a href="/newsroom" style="font-size:13px;font-weight:600;color:#1d4ed8;text-decoration:none;">
+      ← Back to Dashboard
+    </a>
+    <a href={`/insights/${post.slug}`} target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:600;color:#0f172a;text-decoration:none;">
+      View Live Post ↗
+    </a>
+  </div>
+  <TiptapEditor
+    client:only="react"
+    mode="edit"
+    initialId={post.id}
+    initialTitle={post.title || ''}
+    initialSlug={post.slug || ''}
+    initialDek={post.excerpt || ''}
+    initialContent={post.content || ''}
+    initialStatus={post.status || 'published'}
+    initialFeaturedImage={featuredUrl}
+    viewUrl={`/insights/${post.slug}`}
+  />
+</NewsroomLayout>

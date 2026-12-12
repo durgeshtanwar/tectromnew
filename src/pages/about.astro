@@ -1,14 +1,77 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { NEWSROOM_CONFIG } from '../../newsroom.config';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getCmsPageBySlug } from '../lib/headlessCms';
+import { TECTROM_OFFICE, TECTROM_METRICS } from '../data/tectromCatalog';
+
+const aboutPage = await getCmsPageBySlug('about');
 ---
 
-<BaseLayout title={`About | ${NEWSROOM_CONFIG.siteName}`}>
-  <section class="container" style="padding-top: 28px; max-width: 820px;">
-    <article style="background: #fff; border: 1px solid var(--border-hairline); padding: 28px 32px; border-radius: 2px;">
-      <span class="badge-desk">About</span>
-      <h1 style="font-size: 32px; margin: 10px 0 12px;">{NEWSROOM_CONFIG.siteName}</h1>
-      <p style="font-size: 17px; line-height: 1.75;">{NEWSROOM_CONFIG.tagline}</p>
-    </article>
+<SiteLayout
+  title={aboutPage?.seo_title || 'About Tectrom — 11+ Years of Edge Engineering & Growth'}
+  description={aboutPage?.seo_description || 'Founded by Durgesh Tanwar in Bikaner, Rajasthan. Recognized by i-Start Rajasthan with 100+ projects delivered.'}
+  currentPath="/about"
+>
+  <section class="border-b-[2.5px] border-[#0F172A] bg-[#FAF8F5]">
+    <div class="mx-auto max-w-[1360px] px-4 pb-16 pt-14 sm:px-6 lg:px-8 lg:pt-20">
+      <span class="inline-block border-2 border-[#0F172A] bg-[#FDE047] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#0F172A]">
+        Our DNA
+      </span>
+      <h1 data-hero-headline class="mt-4 max-w-4xl font-display text-4xl font-extrabold leading-[1.03] tracking-tight text-[#0F172A] sm:text-6xl">
+        {aboutPage?.title || 'A Decade of Innovation. One Hundred+ Production Launches.'}
+      </h1>
+      <p data-hero-reveal class="mt-5 max-w-2xl text-lg leading-relaxed text-[#475569]">
+        Founded by {TECTROM_OFFICE.founder} in Bikaner, Rajasthan, {TECTROM_OFFICE.legalName} is an i-Start Rajasthan-recognized technology and growth studio. Over 11+ years, we have delivered 100+ projects across edge web engineering, custom SaaS applications, AI automation, and performance marketing.
+      </p>
+
+      {aboutPage?.body_html && (
+        <div class="prose prose-slate mt-8 max-w-3xl border-l-4 border-[#1D4ED8] pl-5" set:html={aboutPage.body_html} />
+      )}
+
+      <div data-stagger-grid class="mt-12 grid border-[2.5px] border-[#0F172A] bg-white sm:grid-cols-2 lg:grid-cols-4">
+        {TECTROM_METRICS.map((m) => (
+          <div data-stagger-item class="border-b-2 border-[#0F172A] p-6 sm:border-r-2 lg:border-b-0 last:border-r-0">
+            <div class="font-mono text-xs font-bold uppercase tracking-wider text-[#475569]">
+              {m.label}
+            </div>
+            <div class="tabular-nums mt-2 font-display text-4xl font-extrabold text-[#0F172A]">
+              {m.value}
+            </div>
+            <div class="mt-2 inline-block border border-[#0F172A] bg-[#FDE047] px-2 py-0.5 font-mono text-xs font-bold text-[#0F172A]">
+              {m.delta}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   </section>
-</BaseLayout>
+
+  <section class="bg-[#0F172A] py-14 text-white">
+    <div class="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+      <div>
+        <div class="font-mono text-xs font-bold uppercase tracking-widest text-[#FDE047]">
+          Studio Headquarters
+        </div>
+        <h2 class="mt-2 font-display text-2xl font-extrabold sm:text-3xl">
+          Built in Bikaner. Deployed Globally on the Edge.
+        </h2>
+        <p class="mt-2 max-w-xl text-sm text-slate-300">
+          {TECTROM_OFFICE.address} · {TECTROM_OFFICE.hours}
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a
+          href="/services"
+          class="inline-flex min-h-[44px] items-center border-2 border-white px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white no-underline hover:bg-white hover:text-[#0F172A]"
+        >
+          Explore Capabilities →
+        </a>
+        <a
+          href="/contact#inquiry"
+          class="inline-flex min-h-[44px] items-center border-2 border-[#FDE047] bg-[#FDE047] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0F172A] no-underline hover:bg-[#1D4ED8] hover:text-white hover:border-[#1D4ED8]"
+        >
+          Start a Project →
+        </a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

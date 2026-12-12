@@ -1,0 +1,121 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import BlockRenderer from '../components/blocks/BlockRenderer.astro';
+import DynamicForm from '../components/blocks/DynamicForm.astro';
+import { getCmsPageBySlug } from '../lib/headlessCms';
+
+const rawSlug = String(Astro.params.slug || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+
+const LEGACY_REDIRECTS: Record<string, string> = {
+  'about-us': '/about',
+  'contact-us': '/contact',
+  'web-development-services': '/services',
+  'saas-app-development': '/services',
+  portfolio: '/work',
+};
+
+if (LEGACY_REDIRECTS[rawSlug]) {
+  return Astro.redirect(LEGACY_REDIRECTS[rawSlug], 301);
+}
+
+const page = await getCmsPageBySlug(rawSlug);
+if (!page) {
+  return new Response('Not Found', { status: 404 });
+}
+
+const allSections = Array.isArray(page.sections) ? page.sections : [];
+const metaEntry = allSections.find((s: any) => s?.kind === 'meta');
+const template = metaEntry?.slug || 'standard';
+const renderSections = allSections.filter((s: any) => s?.kind === 'block' || s?.kind === 'form');
+---
+
+<SiteLayout
+  title={page.seo_title || `${page.title} | Tectrom`}
+  description={page.seo_description || page.title}
+  currentPath={`/${page.slug}`}
+  editPageId={page.id}
+>
+  {template === 'landing' ? (
+    <div>
+      <section class="border-b-[2.5px] border-[#0F172A] bg-[#FAF8F5]">
+        <div class="mx-auto max-w-[1360px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+          <h1 data-hero-headline class="max-w-4xl font-display text-4xl font-extrabold leading-[1.05] text-[#0F172A] sm:text-6xl">
+            {page.title}
+          </h1>
+          {page.body_html && (
+            <div class="tectrom-article mt-6 max-w-3xl" set:html={page.body_html} />
+          )}
+        </div>
+      </section>
+      <section class="bg-[#FAF8F5] py-12">
+        <div class="mx-auto max-w-[1360px] space-y-12 px-4 sm:px-6 lg:px-8">
+          {renderSections.map((sec: any) =>
+            sec.kind === 'block' ? (
+              <BlockRenderer slug={sec.slug} />
+            ) : (
+              <div class="tectra-brief-wrap ink-box bg-white p-6 sm:p-8">
+                <DynamicForm slug={sec.slug} />
+              </div>
+            )
+          )}
+        </div>
+      </section>
+    </div>
+  ) : template === 'service' ? (
+    <div>
+      <section class="border-b-[2.5px] border-[#0F172A] bg-[#FAF8F5]">
+        <div class="mx-auto grid max-w-[1360px] gap-8 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
+          <div class="lg:col-span-7">
+            <span class="inline-block border-2 border-[#0F172A] bg-[#FDE047] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#0F172A]">
+              Tectrom Capability
+            </span>
+            <h1 data-hero-headline class="mt-4 font-display text-4xl font-extrabold leading-[1.05] text-[#0F172A] sm:text-5xl">
+              {page.title}
+            </h1>
+            {page.body_html && (
+              <div class="tectrom-article mt-5" set:html={page.body_html} />
+            )}
+          </div>
+          <div class="lg:col-span-5">
+            {renderSections.filter((s: any) => s.kind === 'form').map((sec: any) => (
+              <div class="tectra-brief-wrap ink-box bg-white p-6">
+                <DynamicForm slug={sec.slug} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      {renderSections.filter((s: any) => s.kind === 'block').length > 0 && (
+        <section class="bg-[#FAF8F5] py-12">
+          <div class="mx-auto max-w-[1360px] space-y-10 px-4 sm:px-6 lg:px-8">
+            {renderSections.filter((s: any) => s.kind === 'block').map((sec: any) => (
+              <BlockRenderer slug={sec.slug} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  ) : (
+    <section class="bg-[#FAF8F5] py-14 lg:py-20">
+      <div class="mx-auto max-w-3xl px-4 sm:px-6">
+        <h1 data-hero-headline class="font-display text-4xl font-extrabold text-[#0F172A] sm:text-5xl">
+          {page.title}
+        </h1>
+        {page.body_html && (
+          <div class="tectrom-article mt-8" set:html={page.body_html} />
+        )}
+        <div class="mt-10 space-y-10">
+          {renderSections.map((sec: any) =>
+            sec.kind === 'block' ? (
+              <BlockRenderer slug={sec.slug} />
+            ) : (
+              <div class="tectra-brief-wrap ink-box bg-white p-6 sm:p-8">
+                <DynamicForm slug={sec.slug} />
+              </div>
+            )
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+</SiteLayout>

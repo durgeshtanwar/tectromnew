@@ -1,0 +1,178 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import BlockRenderer from '../components/blocks/BlockRenderer.astro';
+import { getCmsBlockBySlug } from '../lib/headlessCms';
+import { SERVICE_PILLARS, FLAGSHIP_PRODUCTS } from '../data/tectromCatalog';
+
+const servicesBlock = await getCmsBlockBySlug('services-grid');
+const LIFECYCLE = [
+  { step: '01', title: 'Architecture & Blueprinting', desc: 'Align business goals, data models, SEO structure, and conversion funnels before writing code.' },
+  { step: '02', title: 'Visual First, Edge Second', desc: 'Approve design direction & DESIGN.md tokens, then build on Astro SSR + Cloudflare Workers.' },
+  { step: '03', title: 'Automation & QA Gate', desc: 'Verify 1440px/768px/390px responsiveness, Core Web Vitals, WhatsApp/email flows, and analytics.' },
+  { step: '04', title: 'Launch & Scale ROAS', desc: 'Deploy to edge, launch Google/Meta acquisition campaigns, and iterate on real telemetry.' },
+];
+
+const DISCIPLINE_MAP: Record<string, { badge: string; isNoise: boolean }> = {
+  'web-edge-engineering': { badge: 'SYSTEMS', isNoise: false },
+  'custom-saas-engineering': { badge: 'SYSTEMS', isNoise: false },
+  'ai-agents-automation': { badge: 'SYSTEMS + NOISE', isNoise: true },
+  'performance-marketing-growth': { badge: 'NOISE', isNoise: true },
+};
+---
+
+<SiteLayout
+  title="Services — Web & Edge Engineering, Custom SaaS, AI & Growth | Tectrom"
+  description="Explore Tectrom's 4 pillars: Web & Edge Engineering, Custom SaaS & Product Engineering, AI Agents & Automation, and Performance Marketing."
+  currentPath="/services"
+>
+  <section class="border-b-[2.5px] border-[#0F172A] bg-[#FAF8F5]">
+    <div class="mx-auto max-w-[1360px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="border-2 border-[#0F172A] bg-[#FDE047] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#0F172A]">
+          Capabilities Index
+        </span>
+        <span class="font-mono text-xs uppercase tracking-widest text-[#475569]">
+          Systems Engineering + Growth Acquisition
+        </span>
+      </div>
+      <h1 data-hero-headline class="mt-5 max-w-4xl font-display text-4xl font-extrabold leading-[1.03] tracking-tight text-[#0F172A] sm:text-6xl">
+        Four Pillars of Digital Engineering &amp; Measurable Growth.
+      </h1>
+      <p data-hero-reveal class="mt-5 max-w-2xl text-lg leading-relaxed text-[#475569]">
+        We combine edge-native software engineering with 6X+ ROAS performance marketing so your platform is both technically fast and commercially profitable.
+      </p>
+    </div>
+  </section>
+
+  <!-- Numbered Service Ledger -->
+  <section class="border-b-[2.5px] border-[#0F172A] bg-[#FAF8F5] py-14 lg:py-20">
+    <div class="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+      {servicesBlock ? (
+        <BlockRenderer block={servicesBlock} />
+      ) : (
+        <div class="border-t-[2.5px] border-[#0F172A]">
+          {SERVICE_PILLARS.map((pillar, index) => {
+            const disc = DISCIPLINE_MAP[pillar.slug] || { badge: 'SYSTEMS', isNoise: false };
+            return (
+              <article
+                id={pillar.slug}
+                data-stagger-item
+                class="ledger-row grid gap-6 border-b-[2.5px] border-[#0F172A] py-8 lg:grid-cols-12 lg:gap-8 lg:py-10"
+              >
+                <div class="lg:col-span-5">
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-sm font-bold text-[#475569]">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span
+                      class:list={[
+                        'border-2 border-[#0F172A] px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider',
+                        disc.isNoise ? 'bg-[#1D4ED8] text-white' : 'bg-[#FDE047] text-[#0F172A]',
+                      ]}
+                    >
+                      {disc.badge}
+                    </span>
+                    <span class="font-mono text-xs uppercase tracking-wider text-[#64748B]">
+                      {pillar.tag}
+                    </span>
+                  </div>
+                  <h2 class="mt-3 font-display text-2xl font-extrabold text-[#0F172A] sm:text-3xl">
+                    <a href={`/services/${pillar.slug}`} class="no-underline hover:text-[#1D4ED8]">
+                      {pillar.title}
+                    </a>
+                  </h2>
+                  <p class="mt-3 max-w-[54ch] text-base leading-relaxed text-[#475569]">
+                    {pillar.summary}
+                  </p>
+                  <div class="mt-5">
+                    <a
+                      href={`/services/${pillar.slug}`}
+                      class="ink-box-hard inline-flex min-h-[44px] items-center bg-[#FDE047] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#0F172A] no-underline hover:bg-[#1D4ED8] hover:text-white"
+                    >
+                      Explore Service →
+                    </a>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-7 lg:border-l-2 lg:border-[#0F172A] lg:pl-8">
+                  <div class="font-mono text-[11px] font-bold uppercase tracking-widest text-[#475569]">
+                    Core Deliverables
+                  </div>
+                  <ul class="mt-3 grid gap-2.5 sm:grid-cols-2">
+                    {pillar.capabilities.map((cap) => (
+                      <li class="flex items-start gap-2.5 border border-[#0F172A]/20 bg-white p-3 text-sm font-medium text-[#0F172A]">
+                        <span class="mt-1.5 h-2 w-2 shrink-0 bg-[#1D4ED8]"></span>
+                        <span>{cap}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="mt-5 flex flex-wrap gap-2">
+                    {pillar.stack.map((tech) => (
+                      <span class="border border-[#0F172A] bg-[#FAF8F5] px-2.5 py-1 font-mono text-xs font-semibold text-[#0F172A]">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- Delivery Lifecycle + In-House Platforms -->
+  <section class="bg-[#0F172A] py-16 text-white lg:py-20">
+    <div class="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/20 pb-6">
+        <div>
+          <span class="font-mono text-xs font-bold uppercase tracking-widest text-[#FDE047]">
+            Production Methodology
+          </span>
+          <h2 class="mt-2 font-display text-3xl font-extrabold text-white sm:text-4xl">
+            From Vision to Velocity
+          </h2>
+        </div>
+        <a
+          href="/contact#inquiry"
+          class="inline-flex min-h-[44px] items-center border-2 border-[#FDE047] bg-[#FDE047] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0F172A] no-underline hover:bg-white"
+        >
+          Start a Project →
+        </a>
+      </div>
+
+      <div data-stagger-grid class="mt-8 grid border-2 border-white/20 sm:grid-cols-2 lg:grid-cols-4">
+        {LIFECYCLE.map((l) => (
+          <div data-stagger-item class="border-b border-white/20 p-6 sm:border-r last:border-r-0">
+            <div class="font-mono text-xs font-bold uppercase tracking-widest text-[#FDE047]">
+              STEP {l.step}
+            </div>
+            <h3 class="mt-2 font-display text-lg font-bold text-white">{l.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-300">{l.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-12 border-2 border-white/20 bg-[#1E293B] p-7">
+        <div class="font-mono text-xs font-bold uppercase tracking-widest text-[#FDE047]">
+          Proprietary Platforms
+        </div>
+        <h3 class="mt-1 font-display text-2xl font-bold text-white">
+          Powered by Our In-House Platforms
+        </h3>
+        <div class="mt-6 grid gap-6 md:grid-cols-3">
+          {FLAGSHIP_PRODUCTS.map((p) => (
+            <div class="border-t-2 border-[#FDE047] pt-4">
+              <div class="font-mono text-xs font-bold uppercase tracking-wider text-[#FDE047]">
+                {p.badge}
+              </div>
+              <div class="mt-1 font-display text-xl font-bold text-white">{p.name}</div>
+              <p class="mt-2 text-sm leading-relaxed text-slate-300">{p.summary}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

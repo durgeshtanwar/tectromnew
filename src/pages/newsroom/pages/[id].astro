@@ -1,0 +1,60 @@
+---
+import NewsroomLayout from '../../../layouts/NewsroomLayout.astro';
+import PageEditor from '../../../components/PageEditor';
+import { env } from 'cloudflare:workers';
+import { isModuleEnabled } from '../../../config/cms.config';
+import { requireNewsroomAuth } from '../../../lib/newsroomAuth';
+
+if (!isModuleEnabled('pages')) return new Response(null, { status: 404 });
+
+const auth = await requireNewsroomAuth(Astro.request, ['admin', 'editor']);
+if (!auth) return Astro.redirect(`/sign-in?next=${encodeURIComponent(Astro.url.pathname)}`);
+if (auth.forbidden) return Astro.redirect('/newsroom');
+
+const id = String(Astro.params.id || '').trim();
+const db = (env as any).DB;
+
+let page: any = null;
+let blocks: any[] = [];
+let forms: any[] = [];
+
+try {
+  const [pRow, bRes, fRes] = await Promise.all([
+    db.prepare(`SELECT id, slug, title, seo_title, seo_description, body_html, sections_json, status FROM cms_pages WHERE id = ? LIMIT 1`).bind(id).first(),
+    db.prepare(`SELECT slug, title, block_type FROM cms_blocks WHERE is_active = 1 ORDER BY title ASC`).all(),
+    db.prepare(`SELECT slug, title FROM cms_forms WHERE is_active = 1 ORDER BY title ASC`).all(),
+  ]);
+  page = pRow || null;
+  blocks = bRes?.results || [];
+  forms = fRes?.results || [];
+} catch {}
+
+if (!page) {
+  return new Response('Page not found', { status: 404 });
+}
+---
+
+<NewsroomLayout title={`Edit Page: ${page.title}`} activeNav="pages">
+  <div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <a href="/newsroom/pages" style="font-size:13px;font-weight:600;color:#1d4ed8;text-decoration:none;">
+      ← Back to All Pages
+    </a>
+    <a href={`/${page.slug}`} target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:600;color:#0f172a;text-decoration:none;">
+      View Live Page ↗
+    </a>
+  </div>
+  <PageEditor
+    client:only="react"
+    mode="edit"
+    initialId={page.id}
+    initialTitle={page.title || ''}
+    initialSlug={page.slug || ''}
+    initialSeoTitle={page.seo_title || ''}
+    initialSeoDescription={page.seo_description || ''}
+    initialBodyHtml={page.body_html || ''}
+    initialSectionsJson={page.sections_json || '[]'}
+    initialStatus={page.status || 'published'}
+    availableBlocks={blocks}
+    availableForms={forms}
+  />
+</NewsroomLayout>

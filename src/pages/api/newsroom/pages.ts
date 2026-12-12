@@ -38,7 +38,7 @@ export const POST: APIRoute = async ({ request }) => {
     const sections = Array.isArray(body.sections) ? body.sections : [];
     const sectionsJson = JSON.stringify(
       sections
-        .filter((s: any) => s && (s.kind === 'block' || s.kind === 'form') && s.slug)
+        .filter((s: any) => s && (s.kind === 'block' || s.kind === 'form' || s.kind === 'meta') && s.slug)
         .map((s: any) => ({ kind: s.kind, slug: normalizeSlug(s.slug) }))
     );
     const status = body.status === 'draft' ? 'draft' : 'published';

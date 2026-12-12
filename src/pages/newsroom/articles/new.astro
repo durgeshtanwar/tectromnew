@@ -1,0 +1,17 @@
+---
+import NewsroomLayout from '../../../layouts/NewsroomLayout.astro';
+import TiptapEditor from '../../../components/TiptapEditor';
+import { requireNewsroomAuth } from '../../../lib/newsroomAuth';
+
+const auth = await requireNewsroomAuth(Astro.request);
+if (!auth) return Astro.redirect('/sign-in?next=%2Fnewsroom%2Farticles%2Fnew');
+---
+
+<NewsroomLayout title="New Article" activeNav="compose">
+  <div style="margin-bottom:14px;">
+    <a href="/newsroom" style="font-size:13px;font-weight:600;color:#1d4ed8;text-decoration:none;">
+      ← Back to Dashboard
+    </a>
+  </div>
+  <TiptapEditor client:only="react" mode="create" />
+</NewsroomLayout>

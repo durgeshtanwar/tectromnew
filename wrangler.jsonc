@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "tectrom-com-db",
-      "database_id": "replace-with-d1-id"
+      "database_id": "a442f570-6df2-40be-9568-8f2be4178271"
     }
   ],
   "r2_buckets": [
@@ -24,7 +24,7 @@
   "kv_namespaces": [
     {
       "binding": "SESSION",
-      "id": "replace-with-kv-id"
+      "id": "e569c0e659894f9cb700a3bb85500135"
     }
   ]
 }

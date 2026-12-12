@@ -1,0 +1,120 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import FloatingWhatsAppButton from '../components/FloatingWhatsAppButton.astro';
+import GoogleKitHead from '../components/GoogleKitHead.astro';
+import TrafficBeacon from '../components/TrafficBeacon.astro';
+import AdminBar from '../components/AdminBar.astro';
+import { CMS_CONFIG } from '../config/cms.config';
+import { TECTROM_OFFICE } from '../data/tectromCatalog';
+import '../styles/tectrom.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  currentPath?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  includeOrgJsonLd?: boolean;
+  editPostId?: string;
+  editPageId?: string;
+}
+
+const {
+  title,
+  description = 'Tectrom — Edge web engineering, custom SaaS platforms, AI automation, and 6X+ ROAS performance marketing.',
+  currentPath = Astro.url.pathname,
+  ogImage,
+  ogType = 'website',
+  includeOrgJsonLd = false,
+  editPostId,
+  editPageId,
+} = Astro.props;
+
+const origin = Astro.url.origin;
+const canonicalUrl = `${origin}${Astro.url.pathname}`;
+const absoluteOgImage = ogImage
+  ? ogImage.startsWith('http://') || ogImage.startsWith('https://')
+    ? ogImage
+    : `${origin}${ogImage.startsWith('/') ? '' : '/'}${ogImage}`
+  : '';
+
+const orgJsonLd = includeOrgJsonLd
+  ? JSON.stringify([
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: TECTROM_OFFICE.legalName,
+        alternateName: 'Tectrom',
+        url: CMS_CONFIG.siteUrl,
+        email: TECTROM_OFFICE.email,
+        telephone: TECTROM_OFFICE.phonePrimary,
+        founder: { '@type': 'Person', name: TECTROM_OFFICE.founder },
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'D505, Murlidhar Vyas Colony, Behind Bhootnath Temple',
+          addressLocality: 'Bikaner',
+          addressRegion: 'Rajasthan',
+          postalCode: '334001',
+          addressCountry: 'IN',
+        },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'Tectrom',
+        url: CMS_CONFIG.siteUrl,
+      },
+    ])
+  : '';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <ClientRouter />
+    <GoogleKitHead />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <meta property="og:site_name" content={CMS_CONFIG.siteName} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {absoluteOgImage && <meta property="og:image" content={absoluteOgImage} />}
+
+    <meta name="twitter:card" content={absoluteOgImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {absoluteOgImage && <meta name="twitter:image" content={absoluteOgImage} />}
+
+    {orgJsonLd && <script type="application/ld+json" set:html={orgJsonLd} />}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen bg-[#FAF8F5] text-[#0F172A] antialiased">
+    <AdminBar editPostId={editPostId} editPageId={editPageId} />
+    <SiteHeader currentPath={currentPath} />
+    <main>
+      <slot />
+    </main>
+    <SiteFooter />
+    <FloatingWhatsAppButton label="Chat on WhatsApp" fallbackUrl="https://wa.me/916375875575" />
+    <TrafficBeacon />
+    <script>
+      import '../scripts/animations';
+    </script>
+  </body>
+</html>
