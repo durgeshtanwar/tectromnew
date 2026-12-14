@@ -15,7 +15,7 @@ export const GET: APIRoute = async ({ url }) => {
     `Sitemap: ${origin}/sitemap.xml`,
   ];
 
-  if (isModuleEnabled('news_sitemap')) {
+  if (isModuleEnabled('news_sitemap' as any)) {
     lines.push(`Sitemap: ${origin}/news-sitemap.xml`);
   }
 

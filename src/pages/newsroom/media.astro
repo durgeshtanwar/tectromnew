@@ -1,5 +1,6 @@
 ---
 import NewsroomLayout from '../../layouts/NewsroomLayout.astro';
+import ImageEditorModal from '../../components/newsroom/ImageEditorModal.astro';
 import { env } from 'cloudflare:workers';
 import { requireNewsroomAuth } from '../../lib/newsroomAuth';
 
@@ -74,13 +75,21 @@ try {
               >
                 {item.filename}
               </div>
-              <div style="display:flex;gap:6px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button
                   type="button"
                   data-copy-url={src}
                   style="flex:1;padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;font-size:0.75rem;font-weight:600;cursor:pointer;"
                 >
                   Copy URL
+                </button>
+                <button
+                  type="button"
+                  data-edit-copy={src}
+                  data-edit-name={item.filename || 'image'}
+                  style="padding:5px 8px;border:1px solid #0f172a;border-radius:6px;background:#0f172a;color:#fff;font-size:0.75rem;font-weight:600;cursor:pointer;"
+                >
+                  Edit Copy
                 </button>
                 <a
                   href={src}
@@ -125,23 +134,55 @@ try {
       });
     });
 
-    uploadInput?.addEventListener('change', async () => {
-      const file = uploadInput.files?.[0];
-      if (!file) return;
+    async function uploadFileToR2(file) {
       if (statusMsg) statusMsg.textContent = 'Uploading to R2…';
-      try {
-        const fd = new FormData();
-        fd.append('file', file);
-        const res = await fetch('/api/newsroom/media', { method: 'POST', body: fd });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data?.error || 'Upload failed');
-        if (statusMsg) statusMsg.textContent = 'Uploaded! Refreshing…';
-        window.location.reload();
-      } catch (err) {
-        if (statusMsg) statusMsg.textContent = err?.message || 'Upload failed';
-      } finally {
-        uploadInput.value = '';
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/newsroom/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok || !data?.ok) throw new Error(data?.error || 'Upload failed');
+      if (statusMsg) statusMsg.textContent = 'Saved! Refreshing…';
+      window.location.reload();
+    }
+
+    document.querySelectorAll('[data-edit-copy]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const src = btn.getAttribute('data-edit-copy') || '';
+        const name = btn.getAttribute('data-edit-name') || 'image';
+        if (!src || !window.openImageEditor) return;
+        window.openImageEditor({
+          mode: 'edit-copy',
+          src,
+          filename: name,
+          defaultPreset: '16:9',
+          onApply: async (editedFile) => {
+            await uploadFileToR2(editedFile);
+          },
+        });
+      });
+    });
+
+    uploadInput?.addEventListener('change', () => {
+      const file = uploadInput.files?.[0];
+      uploadInput.value = '';
+      if (!file) return;
+      if (window.openImageEditor && file.type.startsWith('image/') && file.type !== 'image/svg+xml' && file.type !== 'image/gif') {
+        window.openImageEditor({
+          mode: 'upload',
+          file,
+          filename: file.name,
+          defaultPreset: '16:9',
+          onApply: async (selectedFile) => {
+            await uploadFileToR2(selectedFile);
+          },
+        });
+      } else {
+        uploadFileToR2(file).catch((err) => {
+          if (statusMsg) statusMsg.textContent = err?.message || 'Upload failed';
+        });
       }
     });
   </script>
+
+  <ImageEditorModal />
 </NewsroomLayout>
