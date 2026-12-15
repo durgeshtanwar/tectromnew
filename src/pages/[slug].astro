@@ -37,9 +37,9 @@ const renderSections = allSections.filter((s: any) => s?.kind === 'block' || s?.
 >
   {template === 'landing' ? (
     <div>
-      <section class="border-b-[2.5px] border-[#0F172A] bg-[#FAF8F5]">
+      <section class="border-b border-[#DCE2D4] bg-[#F7F9F4]">
         <div class="mx-auto max-w-[1360px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <h1 data-hero-headline class="max-w-4xl font-display text-4xl font-extrabold leading-[1.05] text-[#0F172A] sm:text-6xl">
+          <h1 data-hero-headline class="max-w-4xl font-display uppercase text-4xl font-extrabold leading-[1.05] text-[#111315] sm:text-6xl">
             {page.title}
           </h1>
           {page.body_html && (
@@ -47,13 +47,13 @@ const renderSections = allSections.filter((s: any) => s?.kind === 'block' || s?.
           )}
         </div>
       </section>
-      <section class="bg-[#FAF8F5] py-12">
+      <section class="bg-[#F7F9F4] py-12">
         <div class="mx-auto max-w-[1360px] space-y-12 px-4 sm:px-6 lg:px-8">
           {renderSections.map((sec: any) =>
             sec.kind === 'block' ? (
               <BlockRenderer slug={sec.slug} />
             ) : (
-              <div class="tectra-brief-wrap ink-box bg-white p-6 sm:p-8">
+              <div class="tectra-brief-wrap rounded-2xl border border-[#DCE2D4] shadow-[0_10px_28px_rgba(17,19,21,0.05)] bg-white p-6 sm:p-8">
                 <DynamicForm slug={sec.slug} />
               </div>
             )
@@ -63,13 +63,13 @@ const renderSections = allSections.filter((s: any) => s?.kind === 'block' || s?.
     </div>
   ) : template === 'service' ? (
     <div>
-      <section class="border-b-[2.5px] border-[#0F172A] bg-[#FAF8F5]">
+      <section class="border-b border-[#DCE2D4] bg-[#F7F9F4]">
         <div class="mx-auto grid max-w-[1360px] gap-8 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
           <div class="lg:col-span-7">
-            <span class="inline-block border-2 border-[#0F172A] bg-[#FDE047] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#0F172A]">
+            <span class="inline-block rounded-full border border-[#DCE2D4] bg-[#A3E635] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#111315]">
               Tectrom Capability
             </span>
-            <h1 data-hero-headline class="mt-4 font-display text-4xl font-extrabold leading-[1.05] text-[#0F172A] sm:text-5xl">
+            <h1 data-hero-headline class="mt-4 font-display uppercase text-4xl font-extrabold leading-[1.05] text-[#111315] sm:text-5xl">
               {page.title}
             </h1>
             {page.body_html && (
@@ -78,7 +78,7 @@ const renderSections = allSections.filter((s: any) => s?.kind === 'block' || s?.
           </div>
           <div class="lg:col-span-5">
             {renderSections.filter((s: any) => s.kind === 'form').map((sec: any) => (
-              <div class="tectra-brief-wrap ink-box bg-white p-6">
+              <div class="tectra-brief-wrap rounded-2xl border border-[#DCE2D4] shadow-[0_10px_28px_rgba(17,19,21,0.05)] bg-white p-6">
                 <DynamicForm slug={sec.slug} />
               </div>
             ))}
@@ -86,7 +86,7 @@ const renderSections = allSections.filter((s: any) => s?.kind === 'block' || s?.
         </div>
       </section>
       {renderSections.filter((s: any) => s.kind === 'block').length > 0 && (
-        <section class="bg-[#FAF8F5] py-12">
+        <section class="bg-[#F7F9F4] py-12">
           <div class="mx-auto max-w-[1360px] space-y-10 px-4 sm:px-6 lg:px-8">
             {renderSections.filter((s: any) => s.kind === 'block').map((sec: any) => (
               <BlockRenderer slug={sec.slug} />
@@ -96,9 +96,9 @@ const renderSections = allSections.filter((s: any) => s?.kind === 'block' || s?.
       )}
     </div>
   ) : (
-    <section class="bg-[#FAF8F5] py-14 lg:py-20">
+    <section class="bg-[#F7F9F4] py-14 lg:py-20">
       <div class="mx-auto max-w-3xl px-4 sm:px-6">
-        <h1 data-hero-headline class="font-display text-4xl font-extrabold text-[#0F172A] sm:text-5xl">
+        <h1 data-hero-headline class="font-display uppercase text-4xl font-extrabold text-[#111315] sm:text-5xl">
           {page.title}
         </h1>
         {page.body_html && (
@@ -109,7 +109,7 @@ const renderSections = allSections.filter((s: any) => s?.kind === 'block' || s?.
             sec.kind === 'block' ? (
               <BlockRenderer slug={sec.slug} />
             ) : (
-              <div class="tectra-brief-wrap ink-box bg-white p-6 sm:p-8">
+              <div class="tectra-brief-wrap rounded-2xl border border-[#DCE2D4] shadow-[0_10px_28px_rgba(17,19,21,0.05)] bg-white p-6 sm:p-8">
                 <DynamicForm slug={sec.slug} />
               </div>
             )

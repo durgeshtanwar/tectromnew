@@ -126,21 +126,21 @@ const heroImage = post.featured_image || firstInlineImage;
   ogImage={heroImage || undefined}
   editPostId={post.id}
 >
-  <article class="bg-[#FAF8F5] py-10 lg:py-16">
+  <article class="bg-[#F7F9F4] py-10 lg:py-16">
     <div class="mx-auto max-w-3xl px-4 sm:px-6">
       <a
         href="/insights"
-        class="inline-flex min-h-[36px] items-center border-2 border-[#0F172A] bg-[#FDE047] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#0F172A] no-underline hover:bg-[#1D4ED8] hover:text-white"
+        class="inline-flex min-h-[36px] items-center rounded-full border border-[#DCE2D4] bg-[#A3E635] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#111315] no-underline hover:bg-[#A3E635] hover:text-white"
       >
         ← Back to Insights
       </a>
 
-      <h1 class="mt-6 font-display text-3xl font-extrabold leading-[1.1] tracking-tight text-[#0F172A] sm:text-5xl">
+      <h1 class="mt-6 font-display uppercase text-3xl font-extrabold leading-[1.1] tracking-tight text-[#111315] sm:text-5xl">
         {post.title}
       </h1>
 
       {post.published_at && (
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-y-2 border-[#0F172A] py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#475569]">
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-y border-[#DCE2D4] py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#475569]">
           <span>
             Published{' '}
             {new Date(post.published_at).toLocaleDateString('en-US', {
@@ -149,7 +149,7 @@ const heroImage = post.featured_image || firstInlineImage;
               day: 'numeric',
             })}
           </span>
-          <span class="text-[#1D4ED8]">Tectrom Engineering &amp; Growth</span>
+          <span class="text-[#4D7C0F]">Tectrom Engineering &amp; Growth</span>
         </div>
       )}
 
@@ -158,7 +158,7 @@ const heroImage = post.featured_image || firstInlineImage;
           <img
             src={heroImage}
             alt={post.title}
-            class="w-full border-[2.5px] border-[#0F172A] bg-white object-cover shadow-[5px_5px_0_#0F172A]"
+            class="w-full rounded-2xl border border-[#DCE2D4] bg-white object-cover shadow-[0_12px_32px_rgba(17,19,21,0.07)]"
             loading="eager"
           />
         </figure>
@@ -166,19 +166,19 @@ const heroImage = post.featured_image || firstInlineImage;
 
       <div class="tectrom-article mt-8" set:html={bodyHtml} />
 
-      <div class="mt-12 border-t-[2.5px] border-[#0F172A] pt-8">
-        <div class="ink-box-hard bg-white p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
+      <div class="mt-12 border-t border-[#DCE2D4] pt-8">
+        <div class="rounded-full transition-all bg-white p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
           <div>
-            <div class="font-mono text-xs font-bold uppercase tracking-widest text-[#1D4ED8]">
+            <div class="font-mono text-xs font-bold uppercase tracking-widest text-[#4D7C0F]">
               Ready to Build?
             </div>
-            <h2 class="mt-1 font-display text-xl font-extrabold text-[#0F172A]">
+            <h2 class="mt-1 font-display text-xl font-extrabold text-[#111315]">
               Discuss Your Project With Tectrom
             </h2>
           </div>
           <a
             href="/contact#inquiry"
-            class="mt-4 inline-flex min-h-[44px] shrink-0 items-center border-2 border-[#0F172A] bg-[#1D4ED8] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white no-underline hover:bg-[#FDE047] hover:text-[#0F172A] sm:mt-0"
+            class="mt-4 inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-[#DCE2D4] bg-[#111315] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white no-underline hover:bg-[#A3E635] hover:text-[#111315] sm:mt-0"
           >
             Start a Project →
           </a>

@@ -11,12 +11,12 @@ const aboutPage = await getCmsPageBySlug('about');
   description={aboutPage?.seo_description || 'Founded by Durgesh Tanwar in Bikaner, Rajasthan. Recognized by i-Start Rajasthan with 100+ projects delivered.'}
   currentPath="/about"
 >
-  <section class="border-b-[2.5px] border-[#0F172A] bg-[#FAF8F5]">
+  <section class="border-b border-[#DCE2D4] bg-[#F7F9F4]">
     <div class="mx-auto max-w-[1360px] px-4 pb-16 pt-14 sm:px-6 lg:px-8 lg:pt-20">
-      <span class="inline-block border-2 border-[#0F172A] bg-[#FDE047] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#0F172A]">
+      <span class="inline-block rounded-full border border-[#DCE2D4] bg-[#A3E635] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#111315]">
         Our DNA
       </span>
-      <h1 data-hero-headline class="mt-4 max-w-4xl font-display text-4xl font-extrabold leading-[1.03] tracking-tight text-[#0F172A] sm:text-6xl">
+      <h1 data-hero-headline class="mt-4 max-w-4xl font-display uppercase text-4xl font-extrabold leading-[1.03] tracking-tight text-[#111315] sm:text-6xl">
         {aboutPage?.title || 'A Decade of Innovation. One Hundred+ Production Launches.'}
       </h1>
       <p data-hero-reveal class="mt-5 max-w-2xl text-lg leading-relaxed text-[#475569]">
@@ -24,19 +24,19 @@ const aboutPage = await getCmsPageBySlug('about');
       </p>
 
       {aboutPage?.body_html && (
-        <div class="prose prose-slate mt-8 max-w-3xl border-l-4 border-[#1D4ED8] pl-5" set:html={aboutPage.body_html} />
+        <div class="prose prose-slate mt-8 max-w-3xl border-l-4 border-[#A3E635] pl-5" set:html={aboutPage.body_html} />
       )}
 
-      <div data-stagger-grid class="mt-12 grid border-[2.5px] border-[#0F172A] bg-white sm:grid-cols-2 lg:grid-cols-4">
+      <div data-stagger-grid class="mt-12 grid rounded-2xl border border-[#DCE2D4] bg-white sm:grid-cols-2 lg:grid-cols-4">
         {TECTROM_METRICS.map((m) => (
-          <div data-stagger-item class="border-b-2 border-[#0F172A] p-6 sm:border-r-2 lg:border-b-0 last:border-r-0">
+          <div data-stagger-item class="border-b border-[#DCE2D4] p-6 sm:border-r-2 lg:border-b-0 last:border-r-0">
             <div class="font-mono text-xs font-bold uppercase tracking-wider text-[#475569]">
               {m.label}
             </div>
-            <div class="tabular-nums mt-2 font-display text-4xl font-extrabold text-[#0F172A]">
+            <div class="tabular-nums mt-2 font-display uppercase text-4xl font-extrabold text-[#111315]">
               {m.value}
             </div>
-            <div class="mt-2 inline-block border border-[#0F172A] bg-[#FDE047] px-2 py-0.5 font-mono text-xs font-bold text-[#0F172A]">
+            <div class="mt-2 inline-block rounded-full border border-[#DCE2D4] bg-[#A3E635] px-2 py-0.5 font-mono text-xs font-bold text-[#111315]">
               {m.delta}
             </div>
           </div>
@@ -45,10 +45,10 @@ const aboutPage = await getCmsPageBySlug('about');
     </div>
   </section>
 
-  <section class="bg-[#0F172A] py-14 text-white">
+  <section class="bg-[#111315] py-14 text-white">
     <div class="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
       <div>
-        <div class="font-mono text-xs font-bold uppercase tracking-widest text-[#FDE047]">
+        <div class="font-mono text-xs font-bold uppercase tracking-widest text-[#A3E635]">
           Studio Headquarters
         </div>
         <h2 class="mt-2 font-display text-2xl font-extrabold sm:text-3xl">
@@ -61,13 +61,13 @@ const aboutPage = await getCmsPageBySlug('about');
       <div class="flex flex-wrap gap-3">
         <a
           href="/services"
-          class="inline-flex min-h-[44px] items-center border-2 border-white px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white no-underline hover:bg-white hover:text-[#0F172A]"
+          class="inline-flex min-h-[44px] items-center border-2 border-white px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white no-underline hover:bg-white hover:text-[#111315]"
         >
           Explore Capabilities →
         </a>
         <a
           href="/contact#inquiry"
-          class="inline-flex min-h-[44px] items-center border-2 border-[#FDE047] bg-[#FDE047] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0F172A] no-underline hover:bg-[#1D4ED8] hover:text-white hover:border-[#1D4ED8]"
+          class="inline-flex min-h-[44px] items-center border-2 border-[#A3E635] bg-[#A3E635] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#111315] no-underline hover:bg-[#A3E635] hover:text-white hover:border-[#A3E635]"
         >
           Start a Project →
         </a>
