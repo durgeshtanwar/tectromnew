@@ -44,22 +44,28 @@ export const onRequest = defineMiddleware(async (context, next) => {
       const auth = await requireNewsroomAuth(context.request);
       if (!auth?.email) {
         const nextUrl = encodeURIComponent(pathname + search);
-        return context.redirect(`/sign-in?next=${nextUrl}`);
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: `/sign-in?next=${nextUrl}`,
+            'Cache-Control': 'no-store',
+          },
+        });
       }
     } catch {
-      return context.redirect(`/sign-in?next=${encodeURIComponent(pathname)}`);
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: `/sign-in?next=${encodeURIComponent(pathname)}`,
+          'Cache-Control': 'no-store',
+        },
+      });
     }
   }
 
   if (isDashboardAlias) {
     const subPath = pathname.slice('/dashboard'.length);
     return context.rewrite(`/newsroom${subPath}${search}`);
-  }
-
-  const response = await next();
-
-  if (pathname.startsWith('/_emdash/admin') && response.status === 401) {
-    return context.redirect(`/sign-in?next=${encodeURIComponent(pathname + context.url.search)}`);
   }
 
   const isPrivateRoute =
@@ -72,26 +78,66 @@ export const onRequest = defineMiddleware(async (context, next) => {
     pathname === '/reset-password' ||
     pathname.startsWith('/admin');
 
-  if (
-    context.request.method === 'GET' &&
-    response.status === 200 &&
-    !response.headers.has('cache-control')
-  ) {
+  const cookieHeader = context.request.headers.get('cookie') || '';
+  const hasSession = cookieHeader.includes('better-auth');
+  const isCacheablePublicGet = context.request.method === 'GET' && !isPrivateRoute && !hasSession;
+
+  let edgeCache: Cache | null = null;
+  let cacheKey: Request | null = null;
+  if (isCacheablePublicGet) {
+    try {
+      const cacheStorage = (globalThis as any).caches;
+      if (cacheStorage?.default) {
+        edgeCache = cacheStorage.default as Cache;
+        cacheKey = new Request(context.url.toString(), { method: 'GET' });
+        const cached = await edgeCache.match(cacheKey);
+        if (cached) {
+          return cached;
+        }
+      }
+    } catch {
+      edgeCache = null;
+    }
+  }
+
+  const response = await next();
+
+  if (pathname.startsWith('/_emdash/admin') && response.status === 401) {
+    return context.redirect(`/sign-in?next=${encodeURIComponent(pathname + context.url.search)}`);
+  }
+
+  if (isPrivateRoute || hasSession) {
+    const headers = new Headers(response.headers);
+    headers.set('Cache-Control', 'no-store');
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+
+  if (isCacheablePublicGet && response.status === 200) {
     const contentType = response.headers.get('content-type') || '';
     if (contentType.includes('text/html')) {
-      const cookieHeader = context.request.headers.get('cookie') || '';
-      const hasSession = cookieHeader.includes('better-auth');
       const headers = new Headers(response.headers);
-      if (isPrivateRoute || hasSession) {
-        headers.set('Cache-Control', 'private, no-store');
-      } else {
-        headers.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
-      }
-      return new Response(response.body, {
+      headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+      const cachedResponse = new Response(response.body, {
         status: response.status,
         statusText: response.statusText,
         headers,
       });
+      if (edgeCache && cacheKey) {
+        try {
+          const cfCtx = (context.locals as any)?.cfContext;
+          const putPromise = edgeCache.put(cacheKey, cachedResponse.clone()).catch(() => {});
+          if (typeof cfCtx?.waitUntil === 'function') {
+            cfCtx.waitUntil(putPromise);
+          }
+        } catch {
+          // ignore cache write failures
+        }
+      }
+      return cachedResponse;
     }
   }
 

@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { getMenu } from 'emdash';
 import { NEWSROOM_CONFIG, type DeskConfig } from '../../newsroom.config';
+import { autoEmbedYouTubeLinks } from './videoEmbed';
 
 export interface NavLink {
   label: string;
@@ -224,24 +225,38 @@ function mapD1RowToArticle(row: any, index: number, tags: { name: string; slug: 
   const [datePart] = pub.split('T');
   const [year = '2026', month = '01', day = '01'] = datePart.split('-');
   let bodyHtml = '';
-  try {
-    const parsed = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
-    if (Array.isArray(parsed)) {
-      bodyHtml = portableTextToHtml(parsed);
-    } else {
-      bodyHtml = String(parsed?.html ?? '');
+  if (row.content !== undefined && row.content !== null) {
+    try {
+      const parsed = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+      if (Array.isArray(parsed)) {
+        bodyHtml = portableTextToHtml(parsed);
+      } else {
+        bodyHtml = String(parsed?.html ?? '');
+      }
+    } catch {
+      bodyHtml = String(row.content ?? '');
     }
-  } catch {
-    bodyHtml = String(row.content ?? '');
   }
 
   const defaultDesk = NEWSROOM_CONFIG.desks[0];
+  let rawSlug = String(row.desk_slug ?? '');
+  let rawName = row.desk_name ? String(row.desk_name) : '';
+  if (!rawSlug && typeof row.desk_pair === 'string' && row.desk_pair) {
+    const sepIdx = row.desk_pair.indexOf('\t');
+    if (sepIdx !== -1) {
+      rawSlug = row.desk_pair.slice(0, sepIdx);
+      rawName = row.desk_pair.slice(sepIdx + 1);
+    } else {
+      rawSlug = row.desk_pair;
+    }
+  }
+
   return {
     id: String(row.id),
     title: String(row.title ?? ''),
     slug: String(row.slug ?? ''),
     dek: String(row.excerpt ?? ''),
-    body_html: bodyHtml,
+    body_html: bodyHtml ? autoEmbedYouTubeLinks(bodyHtml) : '',
     published_at: pub,
     updated_at: String(row.updated_at ?? pub),
     year,
@@ -249,8 +264,8 @@ function mapD1RowToArticle(row: any, index: number, tags: { name: string; slug: 
     day,
     is_breaking: index < 4,
     is_featured: index === 0,
-    desk_slug: String(row.desk_slug ?? defaultDesk?.slug ?? 'local'),
-    desk_name: String(row.desk_name ?? defaultDesk?.name ?? 'Local'),
+    desk_slug: rawSlug || defaultDesk?.slug || 'local',
+    desk_name: rawName || defaultDesk?.name || 'Local',
     tags,
     author_name: String(row.author_name ?? 'Editorial Desk'),
     author_slug: String(row.author_slug ?? 'desk'),
@@ -275,13 +290,11 @@ export async function getAllArticles(limit = 100): Promise<Article[]> {
     const { results } = await db
       .prepare(
         `SELECT
-           p.id, p.slug, p.title, p.excerpt, p.content, p.published_at, p.updated_at, p.featured_image,
+           p.id, p.slug, p.title, p.excerpt, p.published_at, p.updated_at, p.featured_image,
            m.storage_key AS media_storage_key, m.alt AS media_alt,
            b.display_name AS author_name, b.slug AS author_slug,
-           (SELECT t.slug FROM content_taxonomies ct JOIN taxonomies t ON t.id = ct.taxonomy_id
-            WHERE ct.collection = 'posts' AND ct.entry_id = p.id AND t.name = 'category' LIMIT 1) AS desk_slug,
-           (SELECT t.label FROM content_taxonomies ct JOIN taxonomies t ON t.id = ct.taxonomy_id
-            WHERE ct.collection = 'posts' AND ct.entry_id = p.id AND t.name = 'category' LIMIT 1) AS desk_name
+           (SELECT t.slug || char(9) || t.label FROM content_taxonomies ct JOIN taxonomies t ON t.id = ct.taxonomy_id
+            WHERE ct.collection = 'posts' AND ct.entry_id = p.id AND t.name = 'category' LIMIT 1) AS desk_pair
          FROM ec_posts p
          LEFT JOIN media m ON m.id = p.featured_image
          LEFT JOIN _emdash_bylines b ON b.id = p.primary_byline_id
@@ -304,14 +317,19 @@ export async function getArticlesByDesk(deskSlug: string, limit = 60): Promise<A
   try {
     const { results } = await db
       .prepare(
-        `SELECT
-           p.id, p.slug, p.title, p.excerpt, p.content, p.published_at, p.updated_at, p.featured_image,
+        `WITH matched_tax AS (
+           SELECT id, slug, label
+           FROM taxonomies
+           WHERE name = 'category' AND slug = ?
+         )
+         SELECT
+           p.id, p.slug, p.title, p.excerpt, p.published_at, p.updated_at, p.featured_image,
            m.storage_key AS media_storage_key, m.alt AS media_alt,
            b.display_name AS author_name, b.slug AS author_slug,
            t.slug AS desk_slug, t.label AS desk_name
-         FROM ec_posts p
-         JOIN content_taxonomies ct ON ct.collection = 'posts' AND ct.entry_id = p.id
-         JOIN taxonomies t ON t.id = ct.taxonomy_id AND t.name = 'category' AND t.slug = ?
+         FROM matched_tax t
+         JOIN content_taxonomies ct ON ct.taxonomy_id = t.id AND ct.collection = 'posts'
+         JOIN ec_posts p ON p.id = ct.entry_id
          LEFT JOIN media m ON m.id = p.featured_image
          LEFT JOIN _emdash_bylines b ON b.id = p.primary_byline_id
          WHERE p.status = 'published' AND p.deleted_at IS NULL
