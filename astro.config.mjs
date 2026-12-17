@@ -10,6 +10,10 @@ export default defineConfig({
   site: "https://tectrom.com",
   output: 'server',
   adapter: cloudflare(),
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   vite: {
     plugins: [tailwindcss()],
   },

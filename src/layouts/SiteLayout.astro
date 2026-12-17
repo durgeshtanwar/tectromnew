@@ -105,6 +105,11 @@ const orgJsonLd = includeOrgJsonLd
     />
   </head>
   <body class="min-h-screen bg-[#F7F9F4] text-[#111315] antialiased">
+    <div
+      id="tectrom-spa-progress"
+      aria-hidden="true"
+      class="pointer-events-none fixed left-0 top-0 z-[10000] h-[3px] w-0 bg-[#A3E635] opacity-0 transition-[width,opacity] duration-200 ease-out"
+    ></div>
     <AdminBar editPostId={editPostId} editPageId={editPageId} />
     <SiteHeader currentPath={currentPath} />
     <main>
@@ -113,6 +118,38 @@ const orgJsonLd = includeOrgJsonLd
     <SiteFooter />
     <FloatingWhatsAppButton label="Chat on WhatsApp" fallbackUrl="https://wa.me/916375875575" />
     <TrafficBeacon />
+    <script is:inline>
+      (() => {
+        if (window.__tectromSpaBarBound) return;
+        window.__tectromSpaBarBound = true;
+        let timer = null;
+        const bar = () => document.getElementById('tectrom-spa-progress');
+        document.addEventListener('astro:before-preparation', () => {
+          const el = bar();
+          if (!el) return;
+          if (timer) clearTimeout(timer);
+          el.style.opacity = '1';
+          el.style.width = '35%';
+          timer = setTimeout(() => {
+            if (el) el.style.width = '78%';
+          }, 120);
+        });
+        const finish = () => {
+          if (timer) clearTimeout(timer);
+          const el = bar();
+          if (!el) return;
+          el.style.width = '100%';
+          setTimeout(() => {
+            el.style.opacity = '0';
+            setTimeout(() => {
+              el.style.width = '0';
+            }, 180);
+          }, 120);
+        };
+        document.addEventListener('astro:after-swap', finish);
+        document.addEventListener('astro:page-load', finish);
+      })();
+    </script>
     <script>
       import '../scripts/animations';
     </script>

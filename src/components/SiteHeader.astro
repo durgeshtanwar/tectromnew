@@ -103,6 +103,7 @@ try {
           <div class="group relative">
             <a
               href={item.url}
+              data-astro-prefetch="viewport"
               class:list={[
                 'inline-flex min-h-[36px] items-center gap-1 rounded-full px-4 text-[13px] font-semibold transition-colors no-underline',
                 active
@@ -142,6 +143,7 @@ try {
         ) : (
           <a
             href={item.url}
+            data-astro-prefetch="viewport"
             class:list={[
               'inline-flex min-h-[36px] items-center rounded-full px-4 text-[13px] font-semibold transition-colors no-underline',
               active
@@ -159,6 +161,7 @@ try {
     <div class="flex items-center gap-2.5">
       <a
         href="/contact"
+        data-astro-prefetch="viewport"
         class="hidden min-h-[40px] items-center rounded-full bg-[#111315] px-5 text-[13px] font-semibold text-white no-underline transition-all hover:bg-[#A3E635] hover:text-[#111315] sm:inline-flex"
       >
         Contact Us
@@ -213,16 +216,20 @@ try {
 </header>
 
 <script is:inline>
-  (function () {
-    const btn = document.getElementById('tectrom-menu-btn');
-    const nav = document.getElementById('tectrom-mobile-nav');
-    if (btn && nav && btn.dataset.bound !== '1') {
-      btn.dataset.bound = '1';
-      btn.addEventListener('click', () => {
-        const open = !nav.classList.contains('hidden');
-        nav.classList.toggle('hidden', open);
-        btn.setAttribute('aria-expanded', open ? 'false' : 'true');
-      });
-    }
+  (() => {
+    const bindMenu = () => {
+      const btn = document.getElementById('tectrom-menu-btn');
+      const nav = document.getElementById('tectrom-mobile-nav');
+      if (btn && nav && btn.dataset.bound !== '1') {
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          const open = !nav.classList.contains('hidden');
+          nav.classList.toggle('hidden', open);
+          btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+        });
+      }
+    };
+    bindMenu();
+    document.addEventListener('astro:page-load', bindMenu);
   })();
 </script>

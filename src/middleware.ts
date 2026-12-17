@@ -62,5 +62,38 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return context.redirect(`/sign-in?next=${encodeURIComponent(pathname + context.url.search)}`);
   }
 
+  const isPrivateRoute =
+    pathname.startsWith('/newsroom') ||
+    isDashboardAlias ||
+    pathname.startsWith('/_emdash') ||
+    pathname.startsWith('/api/') ||
+    pathname === '/sign-in' ||
+    pathname === '/forgot-password' ||
+    pathname === '/reset-password' ||
+    pathname.startsWith('/admin');
+
+  if (
+    context.request.method === 'GET' &&
+    response.status === 200 &&
+    !response.headers.has('cache-control')
+  ) {
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType.includes('text/html')) {
+      const cookieHeader = context.request.headers.get('cookie') || '';
+      const hasSession = cookieHeader.includes('better-auth');
+      const headers = new Headers(response.headers);
+      if (isPrivateRoute || hasSession) {
+        headers.set('Cache-Control', 'private, no-store');
+      } else {
+        headers.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+      }
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
+    }
+  }
+
   return response;
 });
