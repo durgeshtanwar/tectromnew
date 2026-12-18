@@ -1,6 +1,8 @@
 ---
-import { TECTROM_OFFICE } from '../data/tectromCatalog';
-import SocialLinksWidget from './SocialLinksWidget.astro';
+import settings from '../data/settings.json';
+import navigation from '../data/navigation.json';
+
+const socialLinks = Array.isArray(settings.socialLinks) ? settings.socialLinks : [];
 ---
 
 <footer class="mt-20 bg-[#111315] text-[#F7F9F4]">
@@ -8,63 +10,87 @@ import SocialLinksWidget from './SocialLinksWidget.astro';
     <div class="space-y-4">
       <div class="flex items-center gap-2.5">
         <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#A3E635] font-display text-xl font-extrabold text-[#111315]">
-          T
+          {settings.siteName.slice(0, 1)}
         </span>
-        <span class="font-display text-2xl font-extrabold tracking-tight text-white">Tectrom</span>
+        <span class="font-display text-2xl font-extrabold tracking-tight text-white">{settings.siteName}</span>
       </div>
       <p class="text-sm leading-relaxed text-slate-300">
-        Modern digital engineering &amp; growth studio: 6X+ ROAS performance marketing paired with edge web &amp; custom SaaS.
+        {settings.footerDescription}
       </p>
       <p class="inline-flex items-center gap-2 rounded-full bg-[#A3E635]/15 px-3.5 py-1 font-mono text-[11px] font-semibold text-[#A3E635]">
-        ★ i-Start Rajasthan Recognized
+        {settings.footerRecognitionBadge}
       </p>
-      <SocialLinksWidget placement="footer" />
+      {socialLinks.length > 0 && (
+        <div class="flex flex-wrap gap-2 pt-1">
+          {socialLinks.map((s: any) => (
+            <a
+              href={s.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-full border border-white/15 px-3 py-1 font-mono text-[11px] text-slate-200 no-underline hover:border-[#A3E635] hover:text-[#A3E635]"
+            >
+              {s.label || s.platform}
+            </a>
+          ))}
+        </div>
+      )}
     </div>
 
     <div>
-      <h3 class="mb-4 font-mono text-xs font-bold uppercase tracking-widest text-[#A3E635]">Capabilities</h3>
+      <h3 class="mb-4 font-mono text-xs font-bold uppercase tracking-widest text-[#A3E635]">
+        {navigation.footerCapabilitiesTitle}
+      </h3>
       <ul class="space-y-2.5 text-sm">
-        <li><a href="/services/web-edge-engineering" class="text-slate-300 transition-colors hover:text-[#A3E635]">Web &amp; Edge Engineering</a></li>
-        <li><a href="/services/custom-saas-engineering" class="text-slate-300 transition-colors hover:text-[#A3E635]">Custom SaaS &amp; Platforms</a></li>
-        <li><a href="/services/ai-agents-automation" class="text-slate-300 transition-colors hover:text-[#A3E635]">AI Agents &amp; Automation</a></li>
-        <li><a href="/services/performance-marketing-growth" class="text-slate-300 transition-colors hover:text-[#A3E635]">Performance Marketing &amp; SEO</a></li>
+        {(navigation.footerCapabilitiesLinks || []).map((link: any) => (
+          <li>
+            <a href={link.url} class="text-slate-300 transition-colors hover:text-[#A3E635]">
+              {link.label}
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
 
     <div>
-      <h3 class="mb-4 font-mono text-xs font-bold uppercase tracking-widest text-[#A3E635]">Studio</h3>
+      <h3 class="mb-4 font-mono text-xs font-bold uppercase tracking-widest text-[#A3E635]">
+        {navigation.footerStudioTitle}
+      </h3>
       <ul class="space-y-2.5 text-sm">
-        <li><a href="/work" class="text-slate-300 transition-colors hover:text-[#A3E635]">Work &amp; Case Studies</a></li>
-        <li><a href="/insights" class="text-slate-300 transition-colors hover:text-[#A3E635]">Engineering Insights</a></li>
-        <li><a href="/about" class="text-slate-300 transition-colors hover:text-[#A3E635]">About Tectrom</a></li>
-        <li><a href="/contact" class="text-slate-300 transition-colors hover:text-[#A3E635]">Contact &amp; Inquiry</a></li>
-        <li><a href="/sitemap.xml" class="text-slate-300 transition-colors hover:text-[#A3E635]">Sitemap</a></li>
+        {(navigation.footerStudioLinks || []).map((link: any) => (
+          <li>
+            <a href={link.url} class="text-slate-300 transition-colors hover:text-[#A3E635]">
+              {link.label}
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
 
     <div>
-      <h3 class="mb-4 font-mono text-xs font-bold uppercase tracking-widest text-[#A3E635]">Bikaner Studio</h3>
+      <h3 class="mb-4 font-mono text-xs font-bold uppercase tracking-widest text-[#A3E635]">
+        {settings.city} Studio
+      </h3>
       <address class="space-y-2 text-sm not-italic text-slate-300">
-        <p>{TECTROM_OFFICE.address}</p>
+        <p>{settings.address}</p>
         <p>
-          <a href={`tel:${TECTROM_OFFICE.phonePrimary}`} class="font-mono text-xs text-white hover:text-[#A3E635]">
-            {TECTROM_OFFICE.phonePrimary}
+          <a href={`tel:${settings.phonePrimary}`} class="font-mono text-xs text-white hover:text-[#A3E635]">
+            {settings.phonePrimary}
           </a>
         </p>
         <p>
-          <a href={`mailto:${TECTROM_OFFICE.email}`} class="font-mono text-xs text-white hover:text-[#A3E635]">
-            {TECTROM_OFFICE.email}
+          <a href={`mailto:${settings.email}`} class="font-mono text-xs text-white hover:text-[#A3E635]">
+            {settings.email}
           </a>
         </p>
-        <p class="font-mono text-xs text-slate-400">{TECTROM_OFFICE.hours}</p>
+        <p class="font-mono text-xs text-slate-400">{settings.hours}</p>
       </address>
     </div>
   </div>
 
   <div class="border-t border-white/10">
     <div class="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-3 px-4 py-5 font-mono text-xs text-slate-400 sm:flex-row sm:px-6 lg:px-8">
-      <span>© {new Date().getFullYear()} {TECTROM_OFFICE.legalName}.</span>
-      <span>Built with Astro SSR • Cloudflare Workers • TectraCMS</span>
+      <span>© {new Date().getFullYear()} {settings.legalName}.</span>
+      <span>{settings.footerRightNote}</span>
     </div>
   </div>
 </footer>

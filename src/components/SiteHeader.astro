@@ -1,97 +1,32 @@
 ---
-import { env } from 'cloudflare:workers';
-import { CMS_CONFIG } from '../config/cms.config';
-import { SERVICE_PILLARS } from '../data/tectromCatalog';
+import settings from '../data/settings.json';
+import navigation from '../data/navigation.json';
 
 interface Props {
   currentPath?: string;
 }
 
 interface NavItem {
-  id?: string;
   label: string;
   url: string;
   children?: { label: string; url: string; tag?: string }[];
 }
 
 const { currentPath = '/' } = Astro.props;
-
-const SERVICE_CHILDREN = SERVICE_PILLARS.map((p) => ({
-  label: p.title,
-  url: `/services/${p.slug}`,
-  tag: p.tag,
-}));
-
-const FALLBACK_NAV: NavItem[] = [
-  { label: 'Home', url: '/' },
-  { label: 'About', url: '/about' },
-  { label: 'Services', url: '/services', children: SERVICE_CHILDREN },
-  { label: 'Work', url: '/work' },
-  { label: 'Insights', url: '/insights' },
-];
-
-let navItems: NavItem[] = FALLBACK_NAV;
-try {
-  const db = (env as any)?.DB;
-  if (db) {
-    const res = await db
-      .prepare(
-        `SELECT mi.id, mi.label, mi.custom_url AS url, mi.parent_id
-         FROM _emdash_menu_items mi
-         JOIN _emdash_menus m ON m.id = mi.menu_id
-         WHERE m.name = 'primary'
-         ORDER BY mi.sort_order ASC, mi.created_at ASC`
-      )
-      .all();
-    const rows = Array.isArray(res?.results) ? res.results : [];
-    if (rows.length > 0) {
-      const top = rows.filter((r: any) => !r.parent_id && r?.label && r?.url);
-      const byParent = new Map<string, { label: string; url: string }[]>();
-      for (const r of rows) {
-        if (r.parent_id && r?.label && r?.url) {
-          const pid = String(r.parent_id);
-          if (!byParent.has(pid)) byParent.set(pid, []);
-          byParent.get(pid)!.push({ label: String(r.label), url: String(r.url) });
-        }
-      }
-      if (top.length > 0) {
-        navItems = top.map((r: any) => {
-          const url = String(r.url);
-          const dbChildren = byParent.get(String(r.id)) || [];
-          const children =
-            dbChildren.length > 0
-              ? dbChildren
-              : url === '/services'
-              ? SERVICE_CHILDREN
-              : undefined;
-          return {
-            id: String(r.id),
-            label: String(r.label),
-            url,
-            ...(children && children.length > 0 ? { children } : {}),
-          };
-        });
-      }
-    }
-  }
-} catch {
-  navItems = FALLBACK_NAV;
-}
+const navItems: NavItem[] = navigation.headerLinks || [];
 ---
 
 <header class="sticky top-0 z-40 border-b border-[#DCE2D4]/80 bg-[#F7F9F4]/92 backdrop-blur-md">
   <div class="mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-    <!-- Brand -->
     <a href="/" class="flex min-h-[42px] items-center gap-2.5 text-[#111315] no-underline">
       <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#A3E635] font-display text-xl font-extrabold text-[#111315] shadow-sm">
-        T
+        {settings.siteName.slice(0, 1)}
       </span>
       <span class="font-display text-2xl font-extrabold tracking-tight text-[#111315]">
-        {CMS_CONFIG.siteName}
+        {settings.siteName}
       </span>
     </a>
 
-    <!-- Floating Pill Navigation -->
     <nav aria-label="Primary Navigation" class="hidden items-center gap-1 rounded-full border border-[#DCE2D4] bg-white/90 p-1 shadow-[0_2px_10px_rgba(17,19,21,0.04)] md:flex">
       {navItems.map((item) => {
         const active =
@@ -103,7 +38,6 @@ try {
           <div class="group relative">
             <a
               href={item.url}
-              data-astro-prefetch="viewport"
               class:list={[
                 'inline-flex min-h-[36px] items-center gap-1 rounded-full px-4 text-[13px] font-semibold transition-colors no-underline',
                 active
@@ -143,7 +77,6 @@ try {
         ) : (
           <a
             href={item.url}
-            data-astro-prefetch="viewport"
             class:list={[
               'inline-flex min-h-[36px] items-center rounded-full px-4 text-[13px] font-semibold transition-colors no-underline',
               active
@@ -157,14 +90,12 @@ try {
       })}
     </nav>
 
-    <!-- Right CTA + Mobile Menu -->
     <div class="flex items-center gap-2.5">
       <a
-        href="/contact"
-        data-astro-prefetch="viewport"
+        href={navigation.headerCtaUrl}
         class="hidden min-h-[40px] items-center rounded-full bg-[#111315] px-5 text-[13px] font-semibold text-white no-underline transition-all hover:bg-[#A3E635] hover:text-[#111315] sm:inline-flex"
       >
-        Contact Us
+        {navigation.headerCtaLabel}
       </a>
       <button
         type="button"
@@ -180,7 +111,6 @@ try {
     </div>
   </div>
 
-  <!-- Mobile Drawer -->
   <div id="tectrom-mobile-nav" class="hidden border-t border-[#DCE2D4] bg-white px-4 py-4 md:hidden">
     <nav class="flex flex-col gap-1.5" aria-label="Mobile Navigation">
       {navItems.map((item) => (
@@ -206,10 +136,10 @@ try {
         </div>
       ))}
       <a
-        href="/contact"
+        href={navigation.headerCtaUrl}
         class="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#111315] px-5 text-sm font-semibold text-white no-underline"
       >
-        Start a Project →
+        {navigation.mobileCtaLabel}
       </a>
     </nav>
   </div>

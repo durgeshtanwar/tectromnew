@@ -1,21 +1,9 @@
 ---
-import { getSocialLinks } from '../lib/socialLinks';
-import { getNewsroomSettings } from '../lib/newsroomSettings';
+import settings from '../data/settings.json';
 
-interface Props {
-  label?: string;
-  fallbackUrl?: string;
-}
-
-const {
-  label = 'Join WhatsApp',
-  fallbackUrl = 'https://wa.me/',
-} = Astro.props;
-
-const [settings, links] = await Promise.all([getNewsroomSettings(), getSocialLinks()]);
-const waItem = links.find((l) => l.platform === 'whatsapp' && l.url);
-const href = settings.whatsapp_button_url || waItem?.url || fallbackUrl;
-const text = waItem?.label || label;
+const waDigits = (settings.whatsappNumber || '916375875575').replace(/\D/g, '');
+const href = `https://wa.me/${waDigits}`;
+const text = settings.whatsappLabel || 'Chat on WhatsApp';
 ---
 
 <a
@@ -62,9 +50,12 @@ const text = waItem?.label || label;
   @media (max-width: 640px) {
     .floating-wa-btn {
       left: 12px;
-      bottom: 12px;
-      padding: 11px 14px;
-      font-size: 0.84rem;
+      bottom: 14px;
+      padding: 10px 12px;
+    }
+
+    .floating-wa-btn__label {
+      display: none;
     }
   }
 </style>

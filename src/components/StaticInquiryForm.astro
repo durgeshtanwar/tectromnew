@@ -1,0 +1,177 @@
+---
+import settings from '../data/settings.json';
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  submitLabel?: string;
+}
+
+const {
+  title = 'Start Your Project',
+  subtitle = 'Share your project scope—our team responds within one business day.',
+  submitLabel = 'Send Project Brief →',
+} = Astro.props;
+
+const formActionUrl = (settings.formActionUrl || '').trim();
+const whatsappNumber = (settings.whatsappNumber || '916375875575').replace(/\D/g, '');
+const email = settings.email || 'info@tectrom.com';
+---
+
+<form
+  class="space-y-4"
+  data-static-inquiry-form
+  data-action-url={formActionUrl}
+  data-wa-number={whatsappNumber}
+  data-fallback-email={email}
+>
+  <div class="mb-2">
+    <h3 class="font-display text-2xl font-extrabold text-[#111315]">{title}</h3>
+    {subtitle && <p class="mt-1 text-sm text-[#525B52]">{subtitle}</p>}
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label class="block">
+      <span class="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-[#3A403A]">
+        Your Name *
+      </span>
+      <input
+        type="text"
+        name="name"
+        required
+        placeholder="Full name"
+        class="w-full rounded-xl border border-[#DCE2D4] bg-[#F7F9F4] px-3.5 py-2.5 text-sm text-[#111315] focus:border-[#111315] focus:outline-none"
+      />
+    </label>
+
+    <label class="block">
+      <span class="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-[#3A403A]">
+        Phone / WhatsApp *
+      </span>
+      <input
+        type="tel"
+        name="phone"
+        required
+        placeholder="+91..."
+        class="w-full rounded-xl border border-[#DCE2D4] bg-[#F7F9F4] px-3.5 py-2.5 text-sm text-[#111315] focus:border-[#111315] focus:outline-none"
+      />
+    </label>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label class="block">
+      <span class="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-[#3A403A]">
+        Email
+      </span>
+      <input
+        type="email"
+        name="email"
+        placeholder="you@company.com"
+        class="w-full rounded-xl border border-[#DCE2D4] bg-[#F7F9F4] px-3.5 py-2.5 text-sm text-[#111315] focus:border-[#111315] focus:outline-none"
+      />
+    </label>
+
+    <label class="block">
+      <span class="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-[#3A403A]">
+        Service Interest
+      </span>
+      <select
+        name="service"
+        class="w-full rounded-xl border border-[#DCE2D4] bg-[#F7F9F4] px-3.5 py-2.5 text-sm text-[#111315] focus:border-[#111315] focus:outline-none"
+      >
+        <option value="Web & Edge Engineering">Web &amp; Edge Engineering</option>
+        <option value="Custom SaaS & Platforms">Custom SaaS &amp; Platforms</option>
+        <option value="AI Agents & Automation">AI Agents &amp; Automation</option>
+        <option value="Performance Marketing & SEO">Performance Marketing &amp; SEO</option>
+      </select>
+    </label>
+  </div>
+
+  <label class="block">
+    <span class="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-[#3A403A]">
+      Project Brief *
+    </span>
+    <textarea
+      name="message"
+      rows="3"
+      required
+      placeholder="Timeline, goals, or existing website URL..."
+      class="w-full rounded-xl border border-[#DCE2D4] bg-[#F7F9F4] px-3.5 py-2.5 text-sm text-[#111315] focus:border-[#111315] focus:outline-none"
+    ></textarea>
+  </label>
+
+  <div class="flex flex-wrap items-center gap-3 pt-1">
+    <button
+      type="submit"
+      class="tectrom-cta-pill cursor-pointer border-0"
+    >
+      <span>{submitLabel}</span>
+      <span class="tectrom-cta-pill__arrow" aria-hidden="true">→</span>
+    </button>
+    <a
+      href={`mailto:${email}`}
+      class="inline-flex min-h-[42px] items-center rounded-full border border-[#DCE2D4] bg-white px-4 font-mono text-xs font-semibold text-[#111315] no-underline hover:border-[#111315]"
+    >
+      Email {email}
+    </a>
+  </div>
+
+  <p class="hidden text-xs font-semibold text-[#4D7C0F]" data-form-status></p>
+</form>
+
+<script is:inline>
+  (() => {
+    const bindForms = () => {
+      document.querySelectorAll('[data-static-inquiry-form]').forEach((form) => {
+        if (form.dataset.bound === '1') return;
+        form.dataset.bound = '1';
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const name = String(fd.get('name') || '').trim();
+          const phone = String(fd.get('phone') || '').trim();
+          const email = String(fd.get('email') || '').trim();
+          const service = String(fd.get('service') || '').trim();
+          const message = String(fd.get('message') || '').trim();
+          const statusEl = form.querySelector('[data-form-status]');
+          const actionUrl = form.dataset.actionUrl || '';
+
+          if (actionUrl) {
+            try {
+              const res = await fetch(actionUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                body: JSON.stringify({ name, phone, email, service, message }),
+              });
+              if (res.ok) {
+                if (statusEl) {
+                  statusEl.textContent = 'Thank you! Your brief has been submitted.';
+                  statusEl.classList.remove('hidden');
+                }
+                form.reset();
+                return;
+              }
+            } catch {}
+          }
+
+          const wa = form.dataset.waNumber || '916375875575';
+          const text = [
+            `Hi Tectrom, I'd like to discuss a project:`,
+            `Name: ${name}`,
+            `Phone: ${phone}`,
+            email ? `Email: ${email}` : '',
+            `Service: ${service}`,
+            `Brief: ${message}`,
+          ].filter(Boolean).join('\n');
+          window.open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+          if (statusEl) {
+            statusEl.textContent = 'Opening WhatsApp with your pre-filled project brief…';
+            statusEl.classList.remove('hidden');
+          }
+        });
+      });
+    };
+    bindForms();
+    document.addEventListener('astro:page-load', bindForms);
+  })();
+</script>

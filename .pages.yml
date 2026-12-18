@@ -1,0 +1,684 @@
+media:
+  input: public/images
+  output: /images
+
+content:
+  - name: posts
+    label: Insights / Blog Posts
+    type: collection
+    path: src/content/posts
+    filename: "{fields.title}.md"
+    view:
+      fields: [title, publishedAt, draft]
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: excerpt
+        label: Excerpt / Summary
+        type: text
+      - name: publishedAt
+        label: Published Date
+        type: date
+        required: true
+      - name: featuredImage
+        label: Featured Image
+        type: image
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: draft
+        label: Draft
+        type: boolean
+        default: false
+      - name: body
+        label: Article Body
+        type: rich-text
+
+  - name: services
+    label: Service Pillars
+    type: collection
+    path: src/content/services
+    filename: "{fields.title}.md"
+    view:
+      fields: [title, tag, order]
+    fields:
+      - name: title
+        label: Service Title
+        type: string
+        required: true
+      - name: tag
+        label: Tag Label
+        type: string
+        required: true
+      - name: order
+        label: Sort Order
+        type: number
+        default: 1
+      - name: discipline
+        label: Discipline Badge
+        type: string
+        default: SYSTEMS
+      - name: summary
+        label: Summary
+        type: text
+        required: true
+      - name: capabilities
+        label: Capabilities
+        type: string
+        list: true
+      - name: stack
+        label: Tech / Growth Stack
+        type: string
+        list: true
+      - name: body
+        label: Detailed Description
+        type: rich-text
+
+  - name: case-studies
+    label: Case Studies
+    type: collection
+    path: src/content/case-studies
+    filename: "{fields.client}.md"
+    view:
+      fields: [title, client, category, metric, featured]
+    fields:
+      - name: title
+        label: Case Study Title
+        type: string
+        required: true
+      - name: client
+        label: Client Name
+        type: string
+        required: true
+      - name: category
+        label: Category
+        type: select
+        options:
+          values:
+            - Edge & Web
+            - SaaS Products
+            - AI & Growth
+        required: true
+      - name: metric
+        label: Key Outcome / Metric
+        type: string
+        required: true
+      - name: summary
+        label: Summary
+        type: text
+        required: true
+      - name: stack
+        label: Stack
+        type: string
+        list: true
+      - name: url
+        label: Live URL
+        type: string
+      - name: order
+        label: Sort Order
+        type: number
+        default: 1
+      - name: featured
+        label: Show on Home Page
+        type: boolean
+        default: false
+      - name: body
+        label: Case Study Notes
+        type: rich-text
+
+  - name: pages
+    label: Custom Pages
+    type: collection
+    path: src/content/pages
+    filename: "{fields.title}.md"
+    view:
+      fields: [title, template]
+    fields:
+      - name: title
+        label: Page Title
+        type: string
+        required: true
+      - name: seoTitle
+        label: SEO Title
+        type: string
+      - name: seoDescription
+        label: SEO Description
+        type: text
+      - name: template
+        label: Layout Template
+        type: select
+        options:
+          values:
+            - standard
+            - landing
+            - service
+        default: standard
+      - name: body
+        label: Page Content
+        type: rich-text
+
+  - name: settings
+    label: Site Settings
+    type: file
+    path: src/data/settings.json
+    operations: false
+    fields:
+      - name: siteName
+        label: Brand Name
+        type: string
+        required: true
+      - name: legalName
+        label: Legal Name
+        type: string
+      - name: siteUrl
+        label: Production URL
+        type: string
+      - name: founder
+        label: Founder
+        type: string
+      - name: tagline
+        label: Tagline
+        type: string
+      - name: defaultSeoTitle
+        label: Default SEO Title
+        type: string
+      - name: defaultSeoDescription
+        label: Default SEO Description
+        type: text
+      - name: address
+        label: Office Address
+        type: text
+      - name: city
+        label: City
+        type: string
+      - name: region
+        label: State / Region
+        type: string
+      - name: postalCode
+        label: Postal Code
+        type: string
+      - name: country
+        label: Country Code
+        type: string
+      - name: phonePrimary
+        label: Primary Phone
+        type: string
+      - name: phoneSecondary
+        label: Secondary Phone
+        type: string
+      - name: email
+        label: Primary Email
+        type: string
+      - name: emailAlt
+        label: Secondary Email
+        type: string
+      - name: hours
+        label: Office Hours
+        type: string
+      - name: recognition
+        label: Recognition Line
+        type: string
+      - name: whatsappNumber
+        label: WhatsApp Number (digits only)
+        type: string
+      - name: whatsappLabel
+        label: WhatsApp Button Label
+        type: string
+      - name: formActionUrl
+        label: External Form Endpoint (optional)
+        type: string
+      - name: footerDescription
+        label: Footer Description
+        type: text
+      - name: footerRecognitionBadge
+        label: Footer Recognition Badge
+        type: string
+      - name: footerRightNote
+        label: Footer Right Note
+        type: string
+      - name: ga4MeasurementId
+        label: GA4 Measurement ID
+        type: string
+      - name: gscVerificationCode
+        label: Google Search Console Verification Code
+        type: string
+      - name: socialLinks
+        label: Social Links
+        type: object
+        list: true
+        fields:
+          - name: platform
+            label: Platform
+            type: select
+            options:
+              values: [linkedin, x, instagram, youtube, facebook, whatsapp, website]
+          - name: label
+            label: Label
+            type: string
+          - name: url
+            label: URL
+            type: string
+
+  - name: navigation
+    label: Navigation & Footer Links
+    type: file
+    path: src/data/navigation.json
+    operations: false
+    fields:
+      - name: headerLinks
+        label: Header Menu Links
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: url
+            label: URL
+            type: string
+            required: true
+          - name: children
+            label: Dropdown Sub-links
+            type: object
+            list: true
+            fields:
+              - name: label
+                label: Label
+                type: string
+              - name: url
+                label: URL
+                type: string
+              - name: tag
+                label: Tag
+                type: string
+      - name: headerCtaLabel
+        label: Header CTA Label
+        type: string
+      - name: headerCtaUrl
+        label: Header CTA URL
+        type: string
+      - name: mobileCtaLabel
+        label: Mobile Drawer CTA Label
+        type: string
+      - name: footerCapabilitiesTitle
+        label: Footer Column 1 Heading
+        type: string
+      - name: footerCapabilitiesLinks
+        label: Footer Column 1 Links
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Label
+            type: string
+          - name: url
+            label: URL
+            type: string
+      - name: footerStudioTitle
+        label: Footer Column 2 Heading
+        type: string
+      - name: footerStudioLinks
+        label: Footer Column 2 Links
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Label
+            type: string
+          - name: url
+            label: URL
+            type: string
+
+  - name: home
+    label: Home Page
+    type: file
+    path: src/data/home.json
+    operations: false
+    fields:
+      - name: seoTitle
+        label: SEO Title
+        type: string
+      - name: seoDescription
+        label: SEO Description
+        type: text
+      - name: hero
+        label: Hero Section
+        type: object
+        fields:
+          - name: eyebrow
+            label: Eyebrow Badge
+            type: string
+          - name: headlinePrefix
+            label: Headline Prefix
+            type: string
+          - name: headlineHighlight
+            label: Highlighted Word
+            type: string
+          - name: headlineSuffix
+            label: Headline Suffix
+            type: string
+          - name: subheadline
+            label: Subheadline
+            type: text
+          - name: primaryCtaLabel
+            label: Primary CTA Label
+            type: string
+          - name: primaryCtaUrl
+            label: Primary CTA URL
+            type: string
+          - name: secondaryCtaLabel
+            label: Secondary CTA Label
+            type: string
+          - name: secondaryCtaUrl
+            label: Secondary CTA URL
+            type: string
+          - name: pills
+            label: Capability Pills
+            type: string
+            list: true
+          - name: leftMetricValue
+            label: Left Metric Value
+            type: string
+          - name: leftMetricLabel
+            label: Left Metric Label
+            type: string
+          - name: leftLocationLeft
+            label: Location Left
+            type: string
+          - name: leftLocationRight
+            label: Location Right
+            type: string
+          - name: topStatValue
+            label: Top Stat Value
+            type: string
+          - name: topStatLabel
+            label: Top Stat Label
+            type: string
+          - name: stackTitle
+            label: Live Stack Title
+            type: string
+          - name: stackYear
+            label: Live Stack Year
+            type: string
+          - name: stackItems
+            label: Live Stack Items
+            type: object
+            list: true
+            fields:
+              - name: name
+                label: Name
+                type: string
+              - name: tag
+                label: Tag
+                type: string
+          - name: stampBadge
+            label: Stamp Badge
+            type: string
+          - name: stampValue
+            label: Stamp Value
+            type: string
+      - name: marqueeItems
+        label: Marquee Items
+        type: string
+        list: true
+      - name: aboutStudio
+        label: About Studio Band
+        type: object
+        fields:
+          - name: label
+            label: Section Label
+            type: string
+          - name: pillText
+            label: Pill Text
+            type: string
+          - name: headline
+            label: Headline
+            type: text
+          - name: cardEyebrow
+            label: Dark Card Eyebrow
+            type: string
+          - name: cardSince
+            label: Dark Card Year
+            type: string
+          - name: stats
+            label: Stats
+            type: object
+            list: true
+            fields:
+              - name: value
+                label: Value
+                type: string
+              - name: label
+                label: Label
+                type: string
+          - name: body
+            label: Body Copy
+            type: text
+          - name: ctaLabel
+            label: CTA Label
+            type: string
+          - name: ctaUrl
+            label: CTA URL
+            type: string
+      - name: servicesSection
+        label: Services Section Header
+        type: object
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+          - name: subheading
+            label: Subheading
+            type: text
+      - name: workSection
+        label: Work Section Header
+        type: object
+        fields:
+          - name: eyebrow
+            label: Eyebrow
+            type: string
+          - name: heading
+            label: Heading
+            type: string
+      - name: flagshipProducts
+        label: Flagship Products
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: Product Name
+            type: string
+          - name: badge
+            label: Badge
+            type: string
+          - name: summary
+            label: Summary
+            type: text
+      - name: testimonials
+        label: Client Testimonials
+        type: object
+        list: true
+        fields:
+          - name: quote
+            label: Quote
+            type: text
+          - name: author
+            label: Author
+            type: string
+          - name: role
+            label: Role / Company
+            type: string
+      - name: faqs
+        label: FAQs
+        type: object
+        list: true
+        fields:
+          - name: question
+            label: Question
+            type: string
+          - name: answer
+            label: Answer
+            type: text
+      - name: ctaSection
+        label: Bottom CTA Band
+        type: object
+        fields:
+          - name: eyebrow
+            label: Eyebrow
+            type: string
+          - name: heading
+            label: Heading
+            type: text
+          - name: body
+            label: Body
+            type: text
+
+  - name: about
+    label: About Page
+    type: file
+    path: src/data/about.json
+    operations: false
+    fields:
+      - name: seoTitle
+        label: SEO Title
+        type: string
+      - name: seoDescription
+        label: SEO Description
+        type: text
+      - name: badge
+        label: Badge
+        type: string
+      - name: headline
+        label: Headline
+        type: text
+      - name: intro
+        label: Intro Copy
+        type: text
+      - name: metrics
+        label: Metrics
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Label
+            type: string
+          - name: value
+            label: Value
+            type: string
+          - name: delta
+            label: Delta / Subtitle
+            type: string
+      - name: ctaEyebrow
+        label: CTA Eyebrow
+        type: string
+      - name: ctaHeading
+        label: CTA Heading
+        type: string
+      - name: ctaLabel
+        label: CTA Label
+        type: string
+      - name: ctaUrl
+        label: CTA URL
+        type: string
+
+  - name: servicesPage
+    label: Services Page
+    type: file
+    path: src/data/services-page.json
+    operations: false
+    fields:
+      - name: seoTitle
+        label: SEO Title
+        type: string
+      - name: seoDescription
+        label: SEO Description
+        type: text
+      - name: badge
+        label: Badge
+        type: string
+      - name: subBadge
+        label: Sub Badge
+        type: string
+      - name: headline
+        label: Headline
+        type: text
+      - name: intro
+        label: Intro Copy
+        type: text
+      - name: lifecycleHeading
+        label: Lifecycle Heading
+        type: string
+      - name: lifecycleSteps
+        label: Lifecycle Steps
+        type: object
+        list: true
+        fields:
+          - name: step
+            label: Step Number
+            type: string
+          - name: title
+            label: Title
+            type: string
+          - name: desc
+            label: Description
+            type: text
+
+  - name: workPage
+    label: Work Page
+    type: file
+    path: src/data/work-page.json
+    operations: false
+    fields:
+      - name: seoTitle
+        label: SEO Title
+        type: string
+      - name: seoDescription
+        label: SEO Description
+        type: text
+      - name: badge
+        label: Badge
+        type: string
+      - name: headline
+        label: Headline
+        type: text
+      - name: intro
+        label: Intro Copy
+        type: text
+      - name: flagshipEyebrow
+        label: Flagship Products Eyebrow
+        type: string
+
+  - name: contact
+    label: Contact Page
+    type: file
+    path: src/data/contact.json
+    operations: false
+    fields:
+      - name: seoTitle
+        label: SEO Title
+        type: string
+      - name: seoDescription
+        label: SEO Description
+        type: text
+      - name: badge
+        label: Badge
+        type: string
+      - name: headline
+        label: Headline
+        type: text
+      - name: intro
+        label: Intro Copy
+        type: text
+      - name: formTitle
+        label: Form Title
+        type: string
+      - name: formSubtitle
+        label: Form Subtitle
+        type: text
+      - name: submitLabel
+        label: Submit Button Label
+        type: string

@@ -1,30 +1,16 @@
 ---
+import { getCollection } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { env } from 'cloudflare:workers';
+import settings from '../../data/settings.json';
 
-let posts: any[] = [];
-try {
-  const db = (env as any)?.DB;
-  if (db) {
-    const res = await db
-      .prepare(
-        `SELECT id, slug, title, excerpt, published_at, featured_image
-         FROM ec_posts
-         WHERE status = 'published' AND deleted_at IS NULL
-         ORDER BY COALESCE(published_at, updated_at, created_at) DESC
-         LIMIT 24`
-      )
-      .all();
-    posts = res?.results || [];
-  }
-} catch {
-  posts = [];
-}
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => new Date(b.data.publishedAt).getTime() - new Date(a.data.publishedAt).getTime()
+);
 ---
 
 <SiteLayout
-  title="Insights — Edge Engineering, SaaS & Growth Notes | Tectrom"
-  description="Technical articles and growth playbooks from Tectrom on Astro, Cloudflare Workers, TectraCMS, AI agents, and paid acquisition."
+  title={`Insights — Edge Engineering, SaaS & Growth Notes | ${settings.siteName}`}
+  description={`Technical articles and growth playbooks from ${settings.siteName} on Astro, Cloudflare Workers, AI agents, and paid acquisition.`}
   currentPath="/insights"
 >
   <section class="border-b border-[#DCE2D4] bg-[#F7F9F4]">
@@ -44,20 +30,13 @@ try {
   <section class="bg-[#F7F9F4] py-14 lg:py-16">
     <div class="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
       {posts.length === 0 ? (
-        <div class="rounded-2xl border border-[#DCE2D4] shadow-[0_10px_28px_rgba(17,19,21,0.05)] bg-white p-8">
+        <div class="rounded-2xl border border-[#DCE2D4] bg-white p-8 shadow-[0_10px_28px_rgba(17,19,21,0.05)]">
           <span class="font-mono text-xs font-bold uppercase tracking-widest text-[#4D7C0F]">
             Editorial Queue
           </span>
           <h2 class="mt-2 font-display text-2xl font-extrabold text-[#111315]">
             First Articles Publishing Soon
           </h2>
-          <p class="mt-2 text-sm text-[#475569]">
-            Publish articles from{' '}
-            <a href="/newsroom" class="font-semibold text-[#4D7C0F] underline">
-              /newsroom
-            </a>{' '}
-            to populate Insights.
-          </p>
         </div>
       ) : (
         <div data-stagger-grid class="border-t border-[#DCE2D4]">
@@ -70,9 +49,9 @@ try {
                 <span class="font-mono text-xs font-bold text-[#4D7C0F]">
                   {String(idx + 1).padStart(2, '0')}
                 </span>
-                {post.published_at && (
+                {post.data.publishedAt && (
                   <div class="mt-1 font-mono text-xs uppercase tracking-wider text-[#475569]">
-                    {new Date(post.published_at).toLocaleDateString('en-US', {
+                    {new Date(post.data.publishedAt).toLocaleDateString('en-US', {
                       year: 'numeric',
                       month: 'short',
                       day: 'numeric',
@@ -82,18 +61,18 @@ try {
               </div>
               <div class="md:col-span-7">
                 <h2 class="font-display text-xl font-extrabold text-[#111315]">
-                  <a href={`/insights/${post.slug}`} class="no-underline hover:text-[#4D7C0F]">
-                    {post.title}
+                  <a href={`/insights/${post.id}`} class="no-underline hover:text-[#4D7C0F]">
+                    {post.data.title}
                   </a>
                 </h2>
-                {post.excerpt && (
-                  <p class="mt-2 text-sm leading-relaxed text-[#475569]">{post.excerpt}</p>
+                {post.data.excerpt && (
+                  <p class="mt-2 text-sm leading-relaxed text-[#475569]">{post.data.excerpt}</p>
                 )}
               </div>
               <div class="flex md:col-span-2 md:justify-end">
                 <a
-                  href={`/insights/${post.slug}`}
-                  class="rounded-full transition-all inline-flex min-h-[40px] items-center bg-[#A3E635] px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#111315] no-underline hover:bg-[#A3E635] hover:text-white"
+                  href={`/insights/${post.id}`}
+                  class="inline-flex min-h-[40px] items-center rounded-full bg-[#A3E635] px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#111315] no-underline transition-all hover:bg-[#111315] hover:text-white"
                 >
                   Read →
                 </a>

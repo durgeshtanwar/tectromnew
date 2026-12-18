@@ -2,29 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tectrom-com",
   "compatibility_date": "2026-12-04",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
-  "observability": {
-    "enabled": true
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "tectrom-com-db",
-      "database_id": "a442f570-6df2-40be-9568-8f2be4178271"
-    }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "MEDIA",
-      "bucket_name": "tectrom-com-media"
-    }
-  ],
-  "kv_namespaces": [
-    {
-      "binding": "SESSION",
-      "id": "e569c0e659894f9cb700a3bb85500135"
-    }
-  ]
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
 }

@@ -1,188 +1,54 @@
 ---
+import { getCollection, render } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { env } from 'cloudflare:workers';
+import settings from '../../data/settings.json';
 
-const { slug = '' } = Astro.params;
-let post: any = null;
-
-try {
-  const db = (env as any)?.DB;
-  if (db && slug) {
-    post = await db
-      .prepare(
-        `SELECT id, slug, title, excerpt, content, featured_image, published_at, updated_at
-         FROM ec_posts
-         WHERE slug = ? AND status = 'published' AND deleted_at IS NULL
-         LIMIT 1`
-      )
-      .bind(slug)
-      .first();
-  }
-} catch {}
-
-if (!post) {
-  return new Response('Article Not Found', { status: 404 });
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  return posts.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
 }
 
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function renderSpan(child: any, markDefs: any[]): string {
-  let html = escapeHtml(String(child?.text || ''));
-  const marks: string[] = Array.isArray(child?.marks) ? child.marks : [];
-  for (const mark of marks) {
-    if (mark === 'strong') {
-      html = `<strong>${html}</strong>`;
-    } else if (mark === 'em') {
-      html = `<em>${html}</em>`;
-    } else if (mark === 'code') {
-      html = `<code>${html}</code>`;
-    } else {
-      const def = markDefs.find((d: any) => d?._key === mark);
-      if (def && def._type === 'link' && def.href) {
-        const href = escapeHtml(String(def.href));
-        const isExt = /^https?:\/\//i.test(href);
-        html = `<a href="${href}"${isExt ? ' target="_blank" rel="noopener noreferrer"' : ''}>${html}</a>`;
-      }
-    }
-  }
-  return html;
-}
-
-function renderContent(raw: unknown): { html: string; firstInlineImage: string | null } {
-  const str = String(raw || '').trim();
-  if (!str) return { html: '', firstInlineImage: null };
-  if (str.startsWith('[')) {
-    try {
-      const blocks = JSON.parse(str);
-      const out: string[] = [];
-      let listType: 'bullet' | 'number' | null = null;
-      let firstInlineImage: string | null = null;
-
-      const closeList = () => {
-        if (listType === 'bullet') out.push('</ul>');
-        if (listType === 'number') out.push('</ol>');
-        listType = null;
-      };
-
-      for (const b of blocks) {
-        if (b?._type === 'image' && (b.asset?.url || b.asset?.src || b.url)) {
-          closeList();
-          const u = String(b.asset?.url || b.asset?.src || b.url);
-          if (!firstInlineImage) firstInlineImage = u;
-          const alt = escapeHtml(String(b.alt || ''));
-          out.push(`<figure><img src="${escapeHtml(u)}" alt="${alt}" loading="lazy" /></figure>`);
-          continue;
-        }
-
-        const markDefs = Array.isArray(b?.markDefs) ? b.markDefs : [];
-        const innerHtml = (Array.isArray(b?.children) ? b.children : [])
-          .map((c: any) => renderSpan(c, markDefs))
-          .join('');
-        if (!innerHtml.trim()) continue;
-
-        if (b?.listItem === 'bullet' || b?.listItem === 'number') {
-          const targetList = b.listItem === 'number' ? 'number' : 'bullet';
-          if (listType !== targetList) {
-            closeList();
-            listType = targetList;
-            out.push(targetList === 'number' ? '<ol>' : '<ul>');
-          }
-          out.push(`<li>${innerHtml}</li>`);
-          continue;
-        }
-
-        closeList();
-        const style = String(b?.style || 'normal');
-        if (style === 'h1' || style === 'h2') out.push(`<h2>${innerHtml}</h2>`);
-        else if (style === 'h3') out.push(`<h3>${innerHtml}</h3>`);
-        else if (style === 'h4' || style === 'h5' || style === 'h6') out.push(`<h4>${innerHtml}</h4>`);
-        else if (style === 'blockquote') out.push(`<blockquote>${innerHtml}</blockquote>`);
-        else out.push(`<p>${innerHtml}</p>`);
-      }
-      closeList();
-      return { html: out.join('\n'), firstInlineImage };
-    } catch {
-      return { html: str, firstInlineImage: null };
-    }
-  }
-  return { html: str, firstInlineImage: null };
-}
-
-const { html: bodyHtml, firstInlineImage } = renderContent(post.content);
-const heroImage = post.featured_image || firstInlineImage;
+const { entry } = Astro.props;
+const { Content } = await render(entry);
 ---
 
 <SiteLayout
-  title={`${post.title} | Tectrom Insights`}
-  description={post.excerpt || post.title}
-  currentPath={`/insights/${post.slug}`}
+  title={`${entry.data.title} | ${settings.siteName}`}
+  description={entry.data.excerpt || entry.data.title}
+  currentPath={`/insights/${entry.id}`}
+  ogImage={entry.data.featuredImage}
   ogType="article"
-  ogImage={heroImage || undefined}
-  editPostId={post.id}
 >
-  <article class="bg-[#F7F9F4] py-10 lg:py-16">
+  <article class="bg-[#F7F9F4] py-14 lg:py-20">
     <div class="mx-auto max-w-3xl px-4 sm:px-6">
-      <a
-        href="/insights"
-        class="inline-flex min-h-[36px] items-center rounded-full border border-[#DCE2D4] bg-[#A3E635] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#111315] no-underline hover:bg-[#A3E635] hover:text-white"
-      >
+      <a href="/insights" class="font-mono text-xs font-bold uppercase tracking-wider text-[#4D7C0F] no-underline hover:underline">
         ← Back to Insights
       </a>
-
-      <h1 class="mt-6 font-display uppercase text-3xl font-extrabold leading-[1.1] tracking-tight text-[#111315] sm:text-5xl">
-        {post.title}
+      <h1 data-hero-headline class="mt-4 font-display uppercase text-3xl font-extrabold leading-[1.06] text-[#111315] sm:text-5xl">
+        {entry.data.title}
       </h1>
-
-      {post.published_at && (
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-y border-[#DCE2D4] py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#475569]">
-          <span>
-            Published{' '}
-            {new Date(post.published_at).toLocaleDateString('en-US', {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            })}
-          </span>
-          <span class="text-[#4D7C0F]">Tectrom Engineering &amp; Growth</span>
+      {entry.data.publishedAt && (
+        <div class="mt-3 font-mono text-xs uppercase tracking-wider text-[#525B52]">
+          {new Date(entry.data.publishedAt).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })}
         </div>
       )}
-
-      {heroImage && (
-        <figure class="mt-6">
-          <img
-            src={heroImage}
-            alt={post.title}
-            class="w-full rounded-2xl border border-[#DCE2D4] bg-white object-cover shadow-[0_12px_32px_rgba(17,19,21,0.07)]"
-            loading="eager"
-          />
-        </figure>
+      {entry.data.featuredImage && (
+        <img
+          src={entry.data.featuredImage}
+          alt={entry.data.title}
+          class="mt-8 w-full rounded-2xl border border-[#DCE2D4] object-cover"
+          loading="eager"
+        />
       )}
-
-      <div class="tectrom-article mt-8" set:html={bodyHtml} />
-
-      <div class="mt-12 border-t border-[#DCE2D4] pt-8">
-        <div class="rounded-full transition-all bg-white p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
-          <div>
-            <div class="font-mono text-xs font-bold uppercase tracking-widest text-[#4D7C0F]">
-              Ready to Build?
-            </div>
-            <h2 class="mt-1 font-display text-xl font-extrabold text-[#111315]">
-              Discuss Your Project With Tectrom
-            </h2>
-          </div>
-          <a
-            href="/contact#inquiry"
-            class="mt-4 inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-[#DCE2D4] bg-[#111315] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white no-underline hover:bg-[#A3E635] hover:text-[#111315] sm:mt-0"
-          >
-            Start a Project →
-          </a>
-        </div>
+      <div class="tectrom-article mt-8">
+        <Content />
       </div>
     </div>
   </article>

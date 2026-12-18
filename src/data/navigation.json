@@ -1,0 +1,36 @@
+{
+  "headerLinks": [
+    { "label": "Home", "url": "/" },
+    { "label": "About", "url": "/about" },
+    {
+      "label": "Services",
+      "url": "/services",
+      "children": [
+        { "label": "Web & Edge Engineering", "url": "/services/web-edge-engineering", "tag": "01 / EDGE & WEB" },
+        { "label": "Custom SaaS & Product Engineering", "url": "/services/custom-saas-engineering", "tag": "02 / SAAS & PLATFORMS" },
+        { "label": "AI Agents & Retention Automation", "url": "/services/ai-agents-automation", "tag": "03 / AI & AUTOMATION" },
+        { "label": "Performance Marketing & Organic Growth", "url": "/services/performance-marketing-growth", "tag": "04 / GROWTH & SEO" }
+      ]
+    },
+    { "label": "Work", "url": "/work" },
+    { "label": "Insights", "url": "/insights" }
+  ],
+  "headerCtaLabel": "Contact Us",
+  "headerCtaUrl": "/contact",
+  "mobileCtaLabel": "Start a Project →",
+  "footerCapabilitiesTitle": "Capabilities",
+  "footerCapabilitiesLinks": [
+    { "label": "Web & Edge Engineering", "url": "/services/web-edge-engineering" },
+    { "label": "Custom SaaS & Platforms", "url": "/services/custom-saas-engineering" },
+    { "label": "AI Agents & Automation", "url": "/services/ai-agents-automation" },
+    { "label": "Performance Marketing & SEO", "url": "/services/performance-marketing-growth" }
+  ],
+  "footerStudioTitle": "Studio",
+  "footerStudioLinks": [
+    { "label": "Work & Case Studies", "url": "/work" },
+    { "label": "Engineering Insights", "url": "/insights" },
+    { "label": "About Tectrom", "url": "/about" },
+    { "label": "Contact & Inquiry", "url": "/contact" },
+    { "label": "Sitemap", "url": "/sitemap.xml" }
+  ]
+}

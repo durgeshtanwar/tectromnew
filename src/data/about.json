@@ -1,0 +1,17 @@
+{
+  "seoTitle": "About Tectrom — 11+ Years of Edge Engineering & Growth",
+  "seoDescription": "Founded by Durgesh Tanwar in Bikaner, Rajasthan. Recognized by i-Start Rajasthan with 100+ projects delivered.",
+  "badge": "Our DNA",
+  "headline": "A Decade of Innovation. One Hundred+ Production Launches.",
+  "intro": "Founded by Durgesh Tanwar in Bikaner, Rajasthan, Tectrom Solutions is an i-Start Rajasthan-recognized technology and growth studio. Over 11+ years, we have delivered 100+ projects across edge web engineering, custom SaaS applications, AI automation, and performance marketing.",
+  "metrics": [
+    { "label": "Engineering & Growth", "value": "11+ Yrs", "delta": "Since 2015" },
+    { "label": "Production Launches", "value": "100+", "delta": "Web, SaaS & Ads" },
+    { "label": "Verified Paid Ads ROI", "value": "6X+ ROAS", "delta": "D2C & B2B" },
+    { "label": "Edge Availability", "value": "99.9%", "delta": "Cloudflare Workers" }
+  ],
+  "ctaEyebrow": "Work With Tectrom",
+  "ctaHeading": "Have an engineering or growth roadmap to ship?",
+  "ctaLabel": "Start a Project →",
+  "ctaUrl": "/contact"
+}

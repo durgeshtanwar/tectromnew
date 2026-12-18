@@ -3,36 +3,28 @@ import { ClientRouter } from 'astro:transitions';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import FloatingWhatsAppButton from '../components/FloatingWhatsAppButton.astro';
-import GoogleKitHead from '../components/GoogleKitHead.astro';
-import TrafficBeacon from '../components/TrafficBeacon.astro';
-import AdminBar from '../components/AdminBar.astro';
-import { CMS_CONFIG } from '../config/cms.config';
-import { TECTROM_OFFICE } from '../data/tectromCatalog';
+import settings from '../data/settings.json';
 import '../styles/tectrom.css';
 
 interface Props {
-  title: string;
+  title?: string;
   description?: string;
   currentPath?: string;
   ogImage?: string;
   ogType?: 'website' | 'article';
   includeOrgJsonLd?: boolean;
-  editPostId?: string;
-  editPageId?: string;
 }
 
 const {
-  title,
-  description = 'Tectrom — Edge web engineering, custom SaaS platforms, AI automation, and 6X+ ROAS performance marketing.',
+  title = settings.defaultSeoTitle,
+  description = settings.defaultSeoDescription,
   currentPath = Astro.url.pathname,
   ogImage,
   ogType = 'website',
   includeOrgJsonLd = false,
-  editPostId,
-  editPageId,
 } = Astro.props;
 
-const origin = Astro.url.origin;
+const origin = Astro.url?.origin || settings.siteUrl;
 const canonicalUrl = `${origin}${Astro.url.pathname}`;
 const absoluteOgImage = ogImage
   ? ogImage.startsWith('http://') || ogImage.startsWith('https://')
@@ -40,31 +32,34 @@ const absoluteOgImage = ogImage
     : `${origin}${ogImage.startsWith('/') ? '' : '/'}${ogImage}`
   : '';
 
+const ga4Id = (settings.ga4MeasurementId || '').trim();
+const gscCode = (settings.gscVerificationCode || '').trim();
+
 const orgJsonLd = includeOrgJsonLd
   ? JSON.stringify([
       {
         '@context': 'https://schema.org',
         '@type': 'Organization',
-        name: TECTROM_OFFICE.legalName,
-        alternateName: 'Tectrom',
-        url: CMS_CONFIG.siteUrl,
-        email: TECTROM_OFFICE.email,
-        telephone: TECTROM_OFFICE.phonePrimary,
-        founder: { '@type': 'Person', name: TECTROM_OFFICE.founder },
+        name: settings.legalName,
+        alternateName: settings.siteName,
+        url: settings.siteUrl,
+        email: settings.email,
+        telephone: settings.phonePrimary,
+        founder: { '@type': 'Person', name: settings.founder },
         address: {
           '@type': 'PostalAddress',
-          streetAddress: 'D505, Murlidhar Vyas Colony, Behind Bhootnath Temple',
-          addressLocality: 'Bikaner',
-          addressRegion: 'Rajasthan',
-          postalCode: '334001',
-          addressCountry: 'IN',
+          streetAddress: settings.address,
+          addressLocality: settings.city,
+          addressRegion: settings.region,
+          postalCode: settings.postalCode,
+          addressCountry: settings.country,
         },
       },
       {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
-        name: 'Tectrom',
-        url: CMS_CONFIG.siteUrl,
+        name: settings.siteName,
+        url: settings.siteUrl,
       },
     ])
   : '';
@@ -76,12 +71,25 @@ const orgJsonLd = includeOrgJsonLd
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <ClientRouter />
-    <GoogleKitHead />
+    {gscCode && <meta name="google-site-verification" content={gscCode} />}
+    {ga4Id && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`}></script>
+        <script is:inline define:vars={{ ga4Id }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', ga4Id);
+        </script>
+      </>
+    )}
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
 
-    <meta property="og:site_name" content={CMS_CONFIG.siteName} />
+    <meta property="og:site_name" content={settings.siteName} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
@@ -110,14 +118,12 @@ const orgJsonLd = includeOrgJsonLd
       aria-hidden="true"
       class="pointer-events-none fixed left-0 top-0 z-[10000] h-[3px] w-0 bg-[#A3E635] opacity-0 transition-[width,opacity] duration-200 ease-out"
     ></div>
-    <AdminBar editPostId={editPostId} editPageId={editPageId} />
     <SiteHeader currentPath={currentPath} />
     <main>
       <slot />
     </main>
     <SiteFooter />
-    <FloatingWhatsAppButton label="Chat on WhatsApp" fallbackUrl="https://wa.me/916375875575" />
-    <TrafficBeacon />
+    <FloatingWhatsAppButton />
     <script is:inline>
       (() => {
         if (window.__tectromSpaBarBound) return;

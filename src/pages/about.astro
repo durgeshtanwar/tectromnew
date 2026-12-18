@@ -1,34 +1,27 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { getCmsPageBySlug } from '../lib/headlessCms';
-import { TECTROM_OFFICE, TECTROM_METRICS } from '../data/tectromCatalog';
-
-const aboutPage = await getCmsPageBySlug('about');
+import about from '../data/about.json';
 ---
 
 <SiteLayout
-  title={aboutPage?.seo_title || 'About Tectrom — 11+ Years of Edge Engineering & Growth'}
-  description={aboutPage?.seo_description || 'Founded by Durgesh Tanwar in Bikaner, Rajasthan. Recognized by i-Start Rajasthan with 100+ projects delivered.'}
+  title={about.seoTitle}
+  description={about.seoDescription}
   currentPath="/about"
 >
   <section class="border-b border-[#DCE2D4] bg-[#F7F9F4]">
     <div class="mx-auto max-w-[1360px] px-4 pb-16 pt-14 sm:px-6 lg:px-8 lg:pt-20">
       <span class="inline-block rounded-full border border-[#DCE2D4] bg-[#A3E635] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#111315]">
-        Our DNA
+        {about.badge}
       </span>
       <h1 data-hero-headline class="mt-4 max-w-4xl font-display uppercase text-4xl font-extrabold leading-[1.03] tracking-tight text-[#111315] sm:text-6xl">
-        {aboutPage?.title || 'A Decade of Innovation. One Hundred+ Production Launches.'}
+        {about.headline}
       </h1>
       <p data-hero-reveal class="mt-5 max-w-2xl text-lg leading-relaxed text-[#475569]">
-        Founded by {TECTROM_OFFICE.founder} in Bikaner, Rajasthan, {TECTROM_OFFICE.legalName} is an i-Start Rajasthan-recognized technology and growth studio. Over 11+ years, we have delivered 100+ projects across edge web engineering, custom SaaS applications, AI automation, and performance marketing.
+        {about.intro}
       </p>
 
-      {aboutPage?.body_html && (
-        <div class="prose prose-slate mt-8 max-w-3xl border-l-4 border-[#A3E635] pl-5" set:html={aboutPage.body_html} />
-      )}
-
       <div data-stagger-grid class="mt-12 grid rounded-2xl border border-[#DCE2D4] bg-white sm:grid-cols-2 lg:grid-cols-4">
-        {TECTROM_METRICS.map((m) => (
+        {about.metrics.map((m) => (
           <div data-stagger-item class="border-b border-[#DCE2D4] p-6 sm:border-r-2 lg:border-b-0 last:border-r-0">
             <div class="font-mono text-xs font-bold uppercase tracking-wider text-[#475569]">
               {m.label}
@@ -49,29 +42,18 @@ const aboutPage = await getCmsPageBySlug('about');
     <div class="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
       <div>
         <div class="font-mono text-xs font-bold uppercase tracking-widest text-[#A3E635]">
-          Studio Headquarters
+          {about.ctaEyebrow}
         </div>
-        <h2 class="mt-2 font-display text-2xl font-extrabold sm:text-3xl">
-          Built in Bikaner. Deployed Globally on the Edge.
+        <h2 class="mt-2 font-display uppercase text-3xl font-extrabold text-white">
+          {about.ctaHeading}
         </h2>
-        <p class="mt-2 max-w-xl text-sm text-slate-300">
-          {TECTROM_OFFICE.address} · {TECTROM_OFFICE.hours}
-        </p>
       </div>
-      <div class="flex flex-wrap gap-3">
-        <a
-          href="/services"
-          class="inline-flex min-h-[44px] items-center border-2 border-white px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white no-underline hover:bg-white hover:text-[#111315]"
-        >
-          Explore Capabilities →
-        </a>
-        <a
-          href="/contact#inquiry"
-          class="inline-flex min-h-[44px] items-center border-2 border-[#A3E635] bg-[#A3E635] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#111315] no-underline hover:bg-[#A3E635] hover:text-white hover:border-[#A3E635]"
-        >
-          Start a Project →
-        </a>
-      </div>
+      <a
+        href={about.ctaUrl}
+        class="rounded-full bg-[#A3E635] px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-[#111315] no-underline transition-all hover:bg-white"
+      >
+        {about.ctaLabel}
+      </a>
     </div>
   </section>
 </SiteLayout>

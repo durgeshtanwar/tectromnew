@@ -1,15 +1,13 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import DynamicForm from '../components/blocks/DynamicForm.astro';
-import { getCmsFormBySlug } from '../lib/headlessCms';
-import { TECTROM_OFFICE } from '../data/tectromCatalog';
-
-const inquiryForm = await getCmsFormBySlug('project-inquiry');
+import StaticInquiryForm from '../components/StaticInquiryForm.astro';
+import contact from '../data/contact.json';
+import settings from '../data/settings.json';
 ---
 
 <SiteLayout
-  title="Contact Tectrom — Start a Project | Bikaner, Rajasthan"
-  description="Get in touch with Tectrom for Edge Web Engineering, Custom SaaS, AI Agents, or Performance Marketing."
+  title={contact.seoTitle}
+  description={contact.seoDescription}
   currentPath="/contact"
 >
   <section class="bg-[#F7F9F4] py-14 lg:py-20">
@@ -17,34 +15,34 @@ const inquiryForm = await getCmsFormBySlug('project-inquiry');
       <div class="grid gap-10 lg:grid-cols-12">
         <div class="space-y-6 lg:col-span-5">
           <span class="inline-block rounded-full border border-[#DCE2D4] bg-[#111315] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-white">
-            Contact Us
+            {contact.badge}
           </span>
           <h1 data-hero-headline class="font-display uppercase text-4xl font-extrabold leading-[1.05] text-[#111315] sm:text-5xl">
-            Partner With an Edge Engineering &amp; Growth Studio
+            {contact.headline}
           </h1>
           <p class="text-base leading-relaxed text-[#475569]">
-            Share your project scope—whether you are migrating a high-traffic WordPress site to Cloudflare, launching a custom SaaS platform, or scaling paid acquisition.
+            {contact.intro}
           </p>
 
-          <div class="rounded-2xl border border-[#DCE2D4] shadow-[0_10px_28px_rgba(17,19,21,0.05)] space-y-5 bg-white p-6">
+          <div class="space-y-5 rounded-2xl border border-[#DCE2D4] bg-white p-6 shadow-[0_10px_28px_rgba(17,19,21,0.05)]">
             <div>
               <div class="font-mono text-xs font-bold uppercase tracking-wider text-[#4D7C0F]">
                 Office Address
               </div>
-              <p class="mt-1 text-sm font-semibold text-[#111315]">{TECTROM_OFFICE.address}</p>
+              <p class="mt-1 text-sm font-semibold text-[#111315]">{settings.address}</p>
             </div>
-            <div class="grid grid-cols-1 gap-4 border-t rounded-xl border-[#DCE2D4] pt-4 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 rounded-xl border-t border-[#DCE2D4] pt-4 sm:grid-cols-2">
               <div>
                 <div class="font-mono text-xs font-bold uppercase tracking-wider text-[#4D7C0F]">
                   Phone
                 </div>
                 <p class="mt-1 text-sm font-semibold text-[#111315]">
-                  <a href={`tel:${TECTROM_OFFICE.phonePrimary}`} class="no-underline hover:text-[#4D7C0F]">
-                    {TECTROM_OFFICE.phonePrimary}
+                  <a href={`tel:${settings.phonePrimary}`} class="no-underline hover:text-[#4D7C0F]">
+                    {settings.phonePrimary}
                   </a>
                   <br />
-                  <a href={`tel:${TECTROM_OFFICE.phoneSecondary}`} class="text-[#475569] no-underline hover:text-[#4D7C0F]">
-                    {TECTROM_OFFICE.phoneSecondary}
+                  <a href={`tel:${settings.phoneSecondary}`} class="text-[#475569] no-underline hover:text-[#4D7C0F]">
+                    {settings.phoneSecondary}
                   </a>
                 </p>
               </div>
@@ -53,54 +51,33 @@ const inquiryForm = await getCmsFormBySlug('project-inquiry');
                   Email
                 </div>
                 <p class="mt-1 text-sm font-semibold text-[#111315]">
-                  <a href={`mailto:${TECTROM_OFFICE.email}`} class="no-underline hover:text-[#4D7C0F]">
-                    {TECTROM_OFFICE.email}
+                  <a href={`mailto:${settings.email}`} class="no-underline hover:text-[#4D7C0F]">
+                    {settings.email}
                   </a>
                   <br />
-                  <a href={`mailto:${TECTROM_OFFICE.emailAlt}`} class="text-[#475569] no-underline hover:text-[#4D7C0F]">
-                    {TECTROM_OFFICE.emailAlt}
+                  <a href={`mailto:${settings.emailAlt}`} class="text-[#475569] no-underline hover:text-[#4D7C0F]">
+                    {settings.emailAlt}
                   </a>
                 </p>
               </div>
             </div>
-            <div class="border-t rounded-xl border-[#DCE2D4] pt-4">
+            <div class="rounded-xl border-t border-[#DCE2D4] pt-4">
               <div class="font-mono text-xs font-bold uppercase tracking-wider text-[#4D7C0F]">
                 Office Hours
               </div>
-              <p class="mt-1 font-mono text-xs font-semibold text-[#111315]">{TECTROM_OFFICE.hours}</p>
+              <p class="mt-1 font-mono text-xs font-semibold text-[#111315]">{settings.hours}</p>
             </div>
           </div>
         </div>
 
         <div id="inquiry" class="lg:col-span-7">
-          {inquiryForm ? (
-            <div class="tectra-brief-wrap rounded-2xl border border-[#DCE2D4] shadow-[0_10px_28px_rgba(17,19,21,0.05)] bg-white p-6 sm:p-8">
-              <DynamicForm slug="project-inquiry" />
-            </div>
-          ) : (
-            <div class="rounded-2xl border border-[#DCE2D4] shadow-[0_10px_28px_rgba(17,19,21,0.05)] bg-white p-6 sm:p-8">
-              <h2 class="font-display text-2xl font-extrabold text-[#111315]">Start Your Project</h2>
-              <p class="mt-2 text-sm text-[#475569]">
-                Reach us directly via WhatsApp or email while D1 forms are being seeded.
-              </p>
-              <div class="mt-6 flex flex-wrap gap-3">
-                <a
-                  href="https://wa.me/916375875575"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="rounded-full transition-all inline-flex min-h-[44px] items-center bg-[#111315] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white no-underline"
-                >
-                  Message on WhatsApp →
-                </a>
-                <a
-                  href={`mailto:${TECTROM_OFFICE.email}`}
-                  class="rounded-2xl border border-[#DCE2D4] shadow-[0_10px_28px_rgba(17,19,21,0.05)] inline-flex min-h-[44px] items-center bg-[#A3E635] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#111315] no-underline"
-                >
-                  Email {TECTROM_OFFICE.email}
-                </a>
-              </div>
-            </div>
-          )}
+          <div class="rounded-2xl border border-[#DCE2D4] bg-white p-6 shadow-[0_10px_28px_rgba(17,19,21,0.05)] sm:p-8">
+            <StaticInquiryForm
+              title={contact.formTitle}
+              subtitle={contact.formSubtitle}
+              submitLabel={contact.submitLabel}
+            />
+          </div>
         </div>
       </div>
     </div>

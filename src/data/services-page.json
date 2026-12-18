@@ -1,0 +1,31 @@
+{
+  "seoTitle": "Services — Web & Edge Engineering, Custom SaaS, AI & Growth | Tectrom",
+  "seoDescription": "Explore Tectrom's 4 pillars: Web & Edge Engineering, Custom SaaS & Product Engineering, AI Agents & Automation, and Performance Marketing.",
+  "badge": "Capabilities Index",
+  "subBadge": "Systems Engineering + Growth Acquisition",
+  "headline": "Four Pillars of Digital Engineering & Measurable Growth.",
+  "intro": "We combine edge-native software engineering with 6X+ ROAS performance marketing so your platform is both technically fast and commercially profitable.",
+  "lifecycleHeading": "Delivery Lifecycle",
+  "lifecycleSteps": [
+    {
+      "step": "01",
+      "title": "Architecture & Blueprinting",
+      "desc": "Align business goals, data models, SEO structure, and conversion funnels before writing code."
+    },
+    {
+      "step": "02",
+      "title": "Visual First, Edge Second",
+      "desc": "Approve design direction & DESIGN.md tokens, then build on Astro + Cloudflare."
+    },
+    {
+      "step": "03",
+      "title": "Automation & QA Gate",
+      "desc": "Verify 1440px/768px/390px responsiveness, Core Web Vitals, WhatsApp/email flows, and analytics."
+    },
+    {
+      "step": "04",
+      "title": "Launch & Scale ROAS",
+      "desc": "Deploy to edge, launch Google/Meta acquisition campaigns, and iterate on real telemetry."
+    }
+  ]
+}

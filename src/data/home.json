@@ -1,0 +1,118 @@
+{
+  "seoTitle": "Tectrom — Digital Systems & Growth Studio | Edge Engineering & AI",
+  "seoDescription": "11+ years & 100+ projects. i-Start Rajasthan recognized studio uniting Cloudflare/Astro web engineering, custom SaaS, AI agents, and 6X+ ROAS marketing.",
+  "hero": {
+    "eyebrow": "Engineering & Growth Studio",
+    "headlinePrefix": "Digital",
+    "headlineHighlight": "Systems",
+    "headlineSuffix": "& Growth",
+    "subheadline": "We help ambitious brands scale through ultra-fast Cloudflare & Astro web engineering, custom SaaS, AI automation, and 6X+ ROAS performance marketing.",
+    "primaryCtaLabel": "Start a Project",
+    "primaryCtaUrl": "/contact",
+    "secondaryCtaLabel": "View Selected Work",
+    "secondaryCtaUrl": "/work",
+    "pills": ["Edge Web", "Custom SaaS", "AI Agents", "TectraCMS", "6X+ ROAS"],
+    "leftMetricValue": "100+",
+    "leftMetricLabel": "Projects Delivered • 11+ Years Experience",
+    "leftLocationLeft": "Bikaner",
+    "leftLocationRight": "Global",
+    "topStatValue": "6X+",
+    "topStatLabel": "Proven ROAS on Google & Meta Ads",
+    "stackTitle": "● Live Stack",
+    "stackYear": "2026",
+    "stackItems": [
+      { "name": "TectraCMS", "tag": "Multi-Site Fleet" },
+      { "name": "ThinkGrades", "tag": "EdTech SaaS" },
+      { "name": "Convia", "tag": "AI Automation" },
+      { "name": "Astro + Cloudflare", "tag": "D1 • R2 • KV" }
+    ],
+    "stampBadge": "i-Start Rajasthan",
+    "stampValue": "11+"
+  },
+  "marqueeItems": [
+    "Built For Impact",
+    "Designed For Growth",
+    "Edge Engineering",
+    "AI Automation"
+  ],
+  "aboutStudio": {
+    "label": "About Studio",
+    "pillText": "Supporting ambitious teams from Bikaner",
+    "headline": "We are a performance-driven engineering & growth studio dedicated to helping businesses scale with purpose.",
+    "cardEyebrow": "Engineering Meets Growth",
+    "cardSince": "Est. 2015",
+    "stats": [
+      { "value": "11+", "label": "Years Active" },
+      { "value": "100+", "label": "Shipped" },
+      { "value": "6X+", "label": "Ad ROAS" }
+    ],
+    "body": "From multi-site Cloudflare Workers newsrooms and custom EdTech SaaS to high-ROI Google & Meta campaigns, we ship fast, original systems you actually own.",
+    "ctaLabel": "About Tectrom",
+    "ctaUrl": "/about"
+  },
+  "servicesSection": {
+    "heading": "Services",
+    "subheading": "Strategic engineering and growth capabilities built to launch faster, rank higher, and convert measurably."
+  },
+  "workSection": {
+    "eyebrow": "Selected Work & IP",
+    "heading": "Proven Launches"
+  },
+  "flagshipProducts": [
+    {
+      "name": "TectraCMS",
+      "badge": "Headless + Edge CMS",
+      "summary": "Single-tenant Astro + Cloudflare D1/R2 CMS powering newsrooms, corporate sites, and clinics with role-based publishing, WebP media, and zero third-party bloat."
+    },
+    {
+      "name": "ThinkGrades",
+      "badge": "EdTech AI SaaS",
+      "summary": "AI-assisted academic assessment, grading, and institutional analytics platform engineered for schools and educators."
+    },
+    {
+      "name": "Convia",
+      "badge": "Conversational Automation",
+      "summary": "Customer engagement and WhatsApp/omnichannel workflow automation platform built to accelerate lead response and retention."
+    }
+  ],
+  "testimonials": [
+    {
+      "quote": "Tectrom transitioned our daily newspaper into a fast, reliable digital portal that our editorial desk can publish to in minutes.",
+      "author": "Editorial Leadership",
+      "role": "Dainik Yugpaksh"
+    },
+    {
+      "quote": "Our paid campaigns scaled past 6X ROAS with clear attribution and landing page improvements that actually moved revenue.",
+      "author": "Growth Team",
+      "role": "Sazrika"
+    },
+    {
+      "quote": "From school registrations to QR gate check-ins, the custom platform handled live festival operations without a single hitch.",
+      "author": "Festival Organizing Committee",
+      "role": "RES CLF 2026"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How fast can Tectrom launch a new website or WordPress migration?",
+      "answer": "Standard 5-page corporate or clinic websites launch in 1–2 weeks using TectraCMS on Cloudflare Workers. WordPress-to-Cloudflare migrations preserve your existing URLs, SEO metadata, and WebP-compressed media with zero downtime."
+    },
+    {
+      "question": "Do we own our code, database, and domain?",
+      "answer": "Yes. Every Tectrom build is single-tenant and deployed directly to your own Cloudflare account (Workers, D1, R2, KV) with zero vendor lock-in."
+    },
+    {
+      "question": "Can Tectrom handle both software engineering and performance marketing?",
+      "answer": "Yes. Unlike agencies that separate code from acquisition, our engineering and growth teams work together—building fast landing pages, server-side tracking, WhatsApp automation, and 6X+ ROAS ad funnels under one roof."
+    },
+    {
+      "question": "What AI and automation services do you build?",
+      "answer": "We build custom AI lead-qualification agents, WhatsApp Business API workflows, automated CRM/Sheets sync, and Email/SMS retention sequences tailored to your operations."
+    }
+  ],
+  "ctaSection": {
+    "eyebrow": "Start Your Project",
+    "heading": "Ready to build faster and scale with measurable ROAS?",
+    "body": "Send us your brief—our Bikaner engineering & growth team responds within one business day."
+  }
+}

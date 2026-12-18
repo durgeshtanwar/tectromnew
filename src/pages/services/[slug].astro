@@ -1,201 +1,67 @@
 ---
+import { getCollection, render } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import DynamicForm from '../../components/blocks/DynamicForm.astro';
-import { getCmsFormBySlug } from '../../lib/headlessCms';
-import { SERVICE_PILLARS, CASE_STUDIES, TECTROM_OFFICE } from '../../data/tectromCatalog';
+import StaticInquiryForm from '../../components/StaticInquiryForm.astro';
 
-const { slug = '' } = Astro.params;
-const pillar = SERVICE_PILLARS.find((p) => p.slug === slug);
-
-if (!pillar) {
-  return new Response('Service Not Found', { status: 404 });
+export async function getStaticPaths() {
+  const services = await getCollection('services');
+  return services.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
 }
 
-const categoryMap: Record<string, string> = {
-  'web-edge-engineering': 'Edge & Web',
-  'custom-saas-engineering': 'SaaS Products',
-  'ai-agents-automation': 'AI & Growth',
-  'performance-marketing-growth': 'AI & Growth',
-};
-
-const relatedCategory = categoryMap[pillar.slug] || 'Edge & Web';
-const relatedCases = CASE_STUDIES.filter((c) => c.category === relatedCategory).slice(0, 4);
-const otherPillars = SERVICE_PILLARS.filter((p) => p.slug !== pillar.slug);
-const inquiryForm = await getCmsFormBySlug('project-inquiry');
+const { entry } = Astro.props;
+const { Content } = await render(entry);
 ---
 
 <SiteLayout
-  title={`${pillar.title} | Tectrom`}
-  description={pillar.summary}
-  currentPath={`/services/${pillar.slug}`}
+  title={`${entry.data.title} | Tectrom`}
+  description={entry.data.summary}
+  currentPath={`/services/${entry.id}`}
 >
-  <!-- Asymmetric 7:5 Split Hero -->
   <section class="border-b border-[#DCE2D4] bg-[#F7F9F4]">
-    <div class="mx-auto max-w-[1360px] px-4 pb-14 pt-10 sm:px-6 lg:px-8 lg:pb-16 lg:pt-14">
-      <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#475569]">
-        <a href="/services" class="no-underline hover:text-[#4D7C0F]">Services</a>
-        <span>/</span>
-        <span class="text-[#111315]">{pillar.title}</span>
-      </nav>
+    <div class="mx-auto grid max-w-[1360px] gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
+      <div class="lg:col-span-7">
+        <span class="inline-block rounded-full border border-[#DCE2D4] bg-[#A3E635] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#111315]">
+          {entry.data.tag}
+        </span>
+        <h1 data-hero-headline class="mt-4 font-display uppercase text-4xl font-extrabold leading-[1.03] text-[#111315] sm:text-6xl">
+          {entry.data.title}
+        </h1>
+        <p data-hero-reveal class="mt-5 text-lg leading-relaxed text-[#475569]">
+          {entry.data.summary}
+        </p>
 
-      <div class="grid items-start gap-8 lg:grid-cols-12">
-        <div class="space-y-5 lg:col-span-7">
-          <span class="inline-block rounded-full border border-[#DCE2D4] bg-[#A3E635] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#111315]">
-            {pillar.tag}
-          </span>
-          <h1
-            data-hero-headline
-            class="font-display uppercase text-4xl font-extrabold leading-[1.05] tracking-tight text-[#111315] sm:text-5xl"
-          >
-            {pillar.title}
-          </h1>
-          <p data-hero-reveal class="max-w-[62ch] text-lg leading-relaxed text-[#475569]">
-            {pillar.summary}
-          </p>
-          <div data-hero-reveal class="pt-2">
-            <a
-              href="#service-inquiry"
-              class="rounded-full transition-all inline-flex min-h-[44px] items-center gap-2 bg-[#111315] px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-white no-underline hover:bg-[#A3E635] hover:text-[#111315]"
-            >
-              Scope Your Build →
-            </a>
-          </div>
-        </div>
+        <ul class="mt-8 space-y-3 border-t border-[#DCE2D4] pt-6">
+          {entry.data.capabilities.map((cap) => (
+            <li class="flex items-start gap-2.5 text-base font-medium text-[#111315]">
+              <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#A3E635]"></span>
+              <span>{cap}</span>
+            </li>
+          ))}
+        </ul>
 
-        <aside class="rounded-2xl border border-[#DCE2D4] shadow-[0_10px_28px_rgba(17,19,21,0.05)] bg-[#111315] p-6 text-white lg:col-span-5 sm:p-7">
-          <div class="flex items-center justify-between border-b border-white/20 pb-4">
-            <span class="font-mono text-xs font-bold uppercase tracking-wider text-[#A3E635]">
-              Production Stack
+        <div class="mt-6 flex flex-wrap gap-2">
+          {entry.data.stack.map((st) => (
+            <span class="rounded-full border border-[#DCE2D4] bg-white px-3 py-1 font-mono text-xs font-semibold text-[#3A403A]">
+              {st}
             </span>
-            <span class="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase text-white">
-              <span class="h-2 w-2 bg-[#A3E635]"></span>
-              Active
-            </span>
-          </div>
-          <div class="mt-5 flex flex-wrap gap-2">
-            {pillar.stack.map((tech) => (
-              <span class="border border-[#A3E635]/60 bg-white/5 px-3 py-1 font-mono text-xs font-semibold text-white">
-                {tech}
-              </span>
-            ))}
-          </div>
-          <div class="mt-6 border-t border-white/20 pt-5 text-sm leading-relaxed text-slate-300">
-            Single-tenant deployment, full source ownership, and direct engineering support from {TECTROM_OFFICE.legalName}.
-          </div>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  <!-- Numbered Deliverables Ledger -->
-  <section class="border-b border-[#DCE2D4] bg-[#F7F9F4] py-14">
-    <div class="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span class="font-mono text-xs font-bold uppercase tracking-widest text-[#4D7C0F]">
-            Technical Scope
-          </span>
-          <h2 class="mt-1 font-display text-2xl font-extrabold text-[#111315] sm:text-3xl">
-            Deliverables &amp; Architecture
-          </h2>
-        </div>
-      </div>
-      <div data-stagger-grid class="border-t border-[#DCE2D4]">
-        {pillar.capabilities.map((cap, idx) => (
-          <div
-            data-stagger-item
-            class="ledger-row flex items-baseline gap-6 border-b border-[#DCE2D4] bg-white px-5 py-5"
-          >
-            <span class="font-mono text-sm font-bold text-[#4D7C0F]">
-              {String(idx + 1).padStart(2, '0')}
-            </span>
-            <h3 class="font-display text-lg font-bold text-[#111315] sm:text-xl">{cap}</h3>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- Related Case Studies -->
-  {relatedCases.length > 0 && (
-    <section class="border-b border-[#DCE2D4] bg-[#111315] py-14 text-white">
-      <div class="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-        <div class="mb-8 flex items-end justify-between gap-4 border-b border-white/20 pb-5">
-          <div>
-            <span class="font-mono text-xs font-bold uppercase tracking-widest text-[#A3E635]">
-              Proof in Production
-            </span>
-            <h2 class="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
-              Related Case Studies
-            </h2>
-          </div>
-          <a href="/work" class="font-mono text-xs font-bold uppercase tracking-wider text-[#A3E635] no-underline hover:underline">
-            All Work →
-          </a>
-        </div>
-        <div data-stagger-grid class="grid border-2 border-white/20 md:grid-cols-2">
-          {relatedCases.map((cs) => (
-            <article data-stagger-item class="border-b border-white/20 bg-[#1E293B] p-6 md:border-r">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-mono text-xs uppercase tracking-wider text-slate-300">{cs.client}</span>
-                <span class="border border-[#A3E635] bg-[#A3E635] px-2 py-0.5 font-mono text-xs font-bold text-[#111315]">
-                  {cs.metric}
-                </span>
-              </div>
-              <h3 class="mt-3 font-display text-xl font-bold text-white">{cs.title}</h3>
-              <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-slate-300">{cs.summary}</p>
-            </article>
           ))}
         </div>
-      </div>
-    </section>
-  )}
 
-  <!-- Inquiry + Other Pillars -->
-  <section id="service-inquiry" class="bg-[#F7F9F4] py-14 lg:py-16">
-    <div class="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-      <div class="grid gap-10 lg:grid-cols-12">
-        <div class="lg:col-span-7">
-          {inquiryForm ? (
-            <div class="tectra-brief-wrap rounded-2xl border border-[#DCE2D4] shadow-[0_10px_28px_rgba(17,19,21,0.05)] bg-white p-6 sm:p-8">
-              <DynamicForm slug="project-inquiry" />
-            </div>
-          ) : (
-            <div class="rounded-2xl border border-[#DCE2D4] shadow-[0_10px_28px_rgba(17,19,21,0.05)] bg-white p-7">
-              <h2 class="font-display text-2xl font-bold text-[#111315]">Discuss {pillar.title}</h2>
-              <p class="mt-2 text-sm text-[#475569]">
-                Reach our Bikaner engineering &amp; growth team directly to scope your timeline.
-              </p>
-              <div class="mt-5 flex flex-wrap gap-3">
-                <a href="/contact#inquiry" class="rounded-full transition-all inline-flex min-h-[44px] items-center bg-[#111315] px-5 py-2.5 font-mono text-xs font-bold uppercase text-white no-underline">
-                  Open Inquiry Form →
-                </a>
-                <a href="https://wa.me/916375875575" target="_blank" rel="noopener noreferrer" class="rounded-2xl border border-[#DCE2D4] shadow-[0_10px_28px_rgba(17,19,21,0.05)] inline-flex min-h-[44px] items-center bg-[#A3E635] px-5 py-2.5 font-mono text-xs font-bold uppercase text-[#111315] no-underline">
-                  WhatsApp {TECTROM_OFFICE.phonePrimary}
-                </a>
-              </div>
-            </div>
-          )}
+        <div class="tectrom-article mt-8">
+          <Content />
         </div>
+      </div>
 
-        <aside class="space-y-4 lg:col-span-5">
-          <h3 class="font-display text-xl font-extrabold text-[#111315]">Explore Other Pillars</h3>
-          <div class="border-t border-[#DCE2D4]">
-            {otherPillars.map((op) => (
-              <a
-                href={`/services/${op.slug}`}
-                class="block border-b border-[#DCE2D4] bg-white px-4 py-4 no-underline transition-colors hover:bg-[#A3E635]"
-              >
-                <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#4D7C0F]">
-                  {op.tag}
-                </div>
-                <div class="mt-1 font-display text-base font-bold text-[#111315]">
-                  {op.title} →
-                </div>
-              </a>
-            ))}
-          </div>
-        </aside>
+      <div class="lg:col-span-5">
+        <div class="rounded-2xl border border-[#DCE2D4] bg-white p-6 shadow-[0_10px_28px_rgba(17,19,21,0.05)] sm:p-8">
+          <StaticInquiryForm
+            title={`Discuss ${entry.data.title}`}
+            subtitle="Share your goals—we will reply with architecture & timeline."
+          />
+        </div>
       </div>
     </div>
   </section>
