@@ -1,50 +1,25 @@
 {
   "name": "tectrom-com-site",
   "version": "1.0.0",
-  "description": "Tectrom (https://tectrom.com) — Astro + EmDash + TectraCMS on Cloudflare Workers",
+  "description": "Tectrom (https://tectrom.com) — Static Astro + Pages CMS on Cloudflare Workers",
   "type": "module",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check",
-    "migrate:wp": "node scripts/migrate-wp.mjs"
+    "check": "astro check"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.8",
-    "@astrojs/cloudflare": "^14.4.9",
-    "@astrojs/react": "^7.1.9",
-    "@emdash-cms/cloudflare": "^1.6.0",
     "@tailwindcss/vite": "^4.1.11",
-    "@tiptap/extension-image": "^3.35.2",
-    "@tiptap/extension-link": "^3.35.2",
-    "@tiptap/extension-placeholder": "^3.35.2",
-    "@tiptap/extension-table": "^3.35.2",
-    "@tiptap/extension-table-cell": "^3.35.2",
-    "@tiptap/extension-table-header": "^3.35.2",
-    "@tiptap/extension-table-row": "^3.35.2",
-    "@tiptap/pm": "^3.35.2",
-    "@tiptap/react": "^3.35.2",
-    "@tiptap/starter-kit": "^3.35.2",
     "astro": "^7.4.13",
-    "better-auth": "^1.7.29",
-    "cropperjs": "^2.3.1",
     "embla-carousel": "^8.6.0",
     "embla-carousel-autoplay": "^8.6.0",
-    "emdash": "^1.6.0",
     "gsap": "^3.15.1",
-    "kysely": "^0.29.9",
-    "kysely-d1": "^0.4.0",
     "photoswipe": "^5.4.4",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "tailwindcss": "^4.1.11",
     "typescript": "^5.9.3",
     "wrangler": "^4.168.0"
-  },
-  "devDependencies": {
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0"
   }
 }
